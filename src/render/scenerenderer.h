@@ -1,7 +1,9 @@
 #pragma once
 
 #include "camera/camera.h"
+#include "render/postprocess/kuwaharapass.h"
 #include "render/postprocess/postprocessor.h"
+#include "render/postprocess/postprofile.h"
 #include "render/shadingprogram.h"
 #include "gl/quad.h"
 #include "gl/shaderprogram.h"
@@ -14,6 +16,7 @@ class SceneRenderer {
 public:
     void initialize();
     void setViewportSize(const glm::ivec2 &size);
+    void usePostProfile(const PostProfile *profile);
     void render(const Camera &camera, const RenderData &data);
     void cleanup();
 
@@ -37,5 +40,7 @@ private:
     Quad m_skyQuad;
     SkyUniforms m_skyUniforms;
     PostProcessor m_postProcessor;
+    KuwaharaPass *m_kuwahara = nullptr;
+    const PostProfile *m_postProfile = nullptr;
     glm::ivec2 m_viewportSize = glm::ivec2(0);
 };

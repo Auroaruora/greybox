@@ -5,14 +5,19 @@
 #endif
 #include <GL/glew.h>
 
+enum class TextureFormat : GLint {
+    Rgba8 = GL_RGBA8,
+    Srgba8 = GL_SRGB8_ALPHA8,
+    Rgba16F = GL_RGBA16F,
+};
+
 class Texture2D {
 public:
     Texture2D() = default;
     Texture2D(const Texture2D &) = delete;
     Texture2D &operator=(const Texture2D &) = delete;
 
-    void create(int width, int height);
-    void create(int width, int height, const unsigned char *pixels, bool isSrgb = false);
+    void create(int width, int height, TextureFormat format = TextureFormat::Rgba8, const unsigned char *pixels = nullptr);
     void bind(int slot) const;
     void unbind(int slot) const;
     void generateMipmaps() const;

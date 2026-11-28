@@ -8,7 +8,7 @@ public:
     Framebuffer(const Framebuffer &) = delete;
     Framebuffer &operator=(const Framebuffer &) = delete;
 
-    void create(int width, int height, bool hasDepth = true);
+    void create(int width, int height, TextureFormat format = TextureFormat::Rgba8, bool hasDepth = false);
     void bind() const;
     void unbind() const;
     void cleanup();

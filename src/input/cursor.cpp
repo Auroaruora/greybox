@@ -22,7 +22,7 @@ void Cursor::initialize() {
         }
         Image image;
         if (ImageLoader::load(IconFolder + "/" + entry.path().filename().string(), image)) {
-            m_icons[entry.path().stem().string()].create(image.width, image.height, image.pixels.data());
+            m_icons[entry.path().stem().string()].create(image.width, image.height, TextureFormat::Rgba8, image.pixels.data());
         }
     }
     setIcon(DefaultIcon);

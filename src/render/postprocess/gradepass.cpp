@@ -2,11 +2,14 @@
 
 #include "utils/lutloader.h"
 
+static const std::string FragmentPath = "shaders/grade.frag";
+
 GradePass::GradePass(const std::string &name, const std::string &lutPath)
-    : Pass(name, "shaders/grade.frag"), m_lutPath(lutPath) {
+    : Pass(name, FragmentPath), m_lutPath(lutPath) {
 }
 
 void GradePass::initialize() {
+    Pass::initialize();
     Lut lut;
     if (!LutLoader::load(m_lutPath, lut)) {
         shader.cleanup();

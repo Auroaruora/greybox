@@ -26,6 +26,14 @@ target_include_directories(glew PUBLIC external/glew/include)
 target_compile_definitions(glew PUBLIC GLEW_STATIC GLEW_NO_GLU)
 target_link_libraries(glew PUBLIC OpenGL::GL)
 
+if (NOT EXISTS ${CMAKE_SOURCE_DIR}/external/imgui/imgui.h)
+    message(FATAL_ERROR "external/imgui is empty. Run: git submodule update --init --recursive")
+endif()
+file(READ ${CMAKE_SOURCE_DIR}/external/imgui/imgui.h IMGUI_HEADER)
+if (NOT IMGUI_HEADER MATCHES "IMGUI_HAS_VIEWPORT")
+    message(FATAL_ERROR "external/imgui is not on the docking branch. Run: git submodule update --init --recursive")
+endif()
+
 add_library(imgui STATIC
     external/imgui/imgui.cpp
     external/imgui/imgui_draw.cpp
@@ -129,9 +137,12 @@ add_executable(${PROJECT_NAME}
 
     src/render/postprocess/gradepass.cpp
     src/render/postprocess/gradepass.h
+    src/render/postprocess/kuwaharapass.cpp
+    src/render/postprocess/kuwaharapass.h
     src/render/postprocess/pass.cpp
     src/render/postprocess/pass.h
     src/render/postprocess/postprocessor.cpp
+    src/render/postprocess/postprofile.h
     src/render/postprocess/postprocessor.h
     src/render/phongprogram.cpp
     src/render/phongprogram.h

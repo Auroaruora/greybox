@@ -2,9 +2,9 @@
 
 #include "debug/debug.h"
 
-void Framebuffer::create(int width, int height, bool hasDepth) {
+void Framebuffer::create(int width, int height, TextureFormat format, bool hasDepth) {
     cleanup();
-    m_texture.create(width, height);
+    m_texture.create(width, height, format);
     if (!m_texture.isValid()) {
         return;
     }

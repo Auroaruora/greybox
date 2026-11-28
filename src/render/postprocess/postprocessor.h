@@ -25,7 +25,6 @@ public:
     const std::vector<std::unique_ptr<Pass>> &getPasses() const;
 
 private:
-    void loadShader(ShaderProgram &shader, const std::string &fragmentPath) const;
     void paintTexture(const Texture2D &texture, const ShaderProgram &shader) const;
 
     std::array<Framebuffer, 2> m_buffers;

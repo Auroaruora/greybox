@@ -7,9 +7,9 @@
 
 // Enum of the types of virtual lights that might be in the scene
 enum class LightType {
-    LIGHT_POINT,
-    LIGHT_DIRECTIONAL,
-    LIGHT_SPOT,
+    LIGHT_POINT = 0,
+    LIGHT_DIRECTIONAL = 1,
+    LIGHT_SPOT = 2,
 };
 
 enum class ShadingModel {

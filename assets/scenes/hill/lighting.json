@@ -24,56 +24,56 @@
       "sky": {"zenith": [0.0467, 0.0685, 0.2961], "horizon": [0.807, 0.3916, 0.2462]},
       "toon": {"shade": [0.3231, 0.305, 0.6308]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.5776, 0.2789], "direction": [0.697972, -0.241922, -0.674024]}},
-      "glow": {"cottage01": {"windows": {"strength": 0.3, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 0.3, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 0.3, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "dusk": {
       "ambient": [0.0787, 0.0739, 0.1733],
       "sky": {"zenith": [0.0284, 0.0284, 0.1559], "horizon": [0.7454, 0.2462, 0.1384]},
       "toon": {"shade": [0.2623, 0.2462, 0.5776]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.4564, 0.1946], "direction": [0.664143, -0.121869, -0.737606]}},
-      "glow": {"cottage01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "sunset": {
       "ambient": [0.0763, 0.0584, 0.1581],
       "sky": {"zenith": [0.0273, 0.0343, 0.1878], "horizon": [0.8714, 0.2542, 0.0802]},
       "toon": {"shade": [0.2542, 0.1946, 0.5271]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.3231, 0.1022], "direction": [0.65516, -0.052336, -0.753675]}},
-      "glow": {"cottage01": {"windows": {"strength": 1.5, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 1.5, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 1.5, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "afterglow": {
       "ambient": [0.0477, 0.0505, 0.1438],
       "sky": {"zenith": [0.0144, 0.0176, 0.107], "horizon": [0.6308, 0.162, 0.1946]},
       "toon": {"shade": [0.159, 0.1683, 0.4793]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.1946, 0.0685], "direction": [0.628458, 0.052336, -0.776081]}},
-      "glow": {"cottage01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "blueHour": {
       "ambient": [0.0272, 0.0351, 0.1175],
       "sky": {"zenith": [0.007, 0.0103, 0.0578], "horizon": [0.0685, 0.1022, 0.3231]},
       "toon": {"shade": [0.0908, 0.117, 0.3916]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.1946, 0.0685], "direction": [0.60967, 0.139173, -0.780342]}},
-      "glow": {"cottage01": {"windows": {"strength": 4.0, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 4.0, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 4.0, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "preDawn": {
       "ambient": [0.0307, 0.0399, 0.1237],
       "sky": {"zenith": [0.008, 0.0144, 0.0685], "horizon": [0.1022, 0.1441, 0.3916]},
       "toon": {"shade": [0.1022, 0.1329, 0.4125]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.4342, 0.2789], "direction": [-0.524762, 0.139173, -0.839795]}},
-      "glow": {"cottage01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 3.0, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "firstLight": {
       "ambient": [0.0637, 0.0648, 0.1581],
       "sky": {"zenith": [0.0232, 0.0423, 0.1878], "horizon": [0.807, 0.3515, 0.3515]},
       "toon": {"shade": [0.2122, 0.2159, 0.5271]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.3916, 0.1878], "direction": [-0.558852, 0.034899, -0.828533]}},
-      "glow": {"cottage01": {"windows": {"strength": 2.0, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 2.0, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 2.0, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "sunrise": {
       "ambient": [0.0824, 0.0837, 0.1811],
       "sky": {"zenith": [0.0423, 0.1022, 0.3515], "horizon": [0.9216, 0.5271, 0.3515]},
       "toon": {"shade": [0.2747, 0.2789, 0.6038]},
       "lights": {"sun": {"intensity": 0.477465, "color": [1.0, 0.3916, 0.1878], "direction": [-0.587226, -0.043619, -0.808247]}},
-      "glow": {"cottage01": {"windows": {"strength": 0.8, "color": [1.0, 0.5583, 0.1441]}}}
+      "glow": {"cottage01": {"windows": {"strength": 0.8, "color": [1.0, 0.5583, 0.1441]}}, "windmill01": {"windows": {"strength": 0.8, "color": [1.0, 0.5583, 0.1441]}}}
     },
     "morning": {
       "ambient": [0.0969, 0.1144, 0.2147],
