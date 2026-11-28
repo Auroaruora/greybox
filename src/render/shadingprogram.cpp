@@ -15,7 +15,7 @@ void ShadingProgram::initialize() {
     ShaderLoader::load(m_shader, VertexPath, m_fragmentPath);
     loadSharedUniforms();
     loadUniforms();
-    m_placeholderTexture.create(1, 1, PlaceholderPixel);
+    m_placeholderTexture.create(1, 1, TextureFormat::Rgba8, PlaceholderPixel);
 }
 
 void ShadingProgram::cleanup() {

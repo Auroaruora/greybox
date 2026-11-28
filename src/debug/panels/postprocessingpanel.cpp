@@ -1,6 +1,7 @@
 #include "postprocessingpanel.h"
 
 #include "debug/debugcontext.h"
+#include "render/postprocess/kuwaharapass.h"
 #include "render/scenerenderer.h"
 
 #include <imgui.h>
@@ -10,6 +11,18 @@
 #include <vector>
 
 namespace PostProcessingPanel {
+
+static void drawKuwahara(KuwaharaPass &kuwahara) {
+    KuwaharaSettings settings = kuwahara.getSettings();
+    ImGui::Indent();
+    ImGui::SliderFloat("Radius", &settings.radius, 1.0f, 24.0f, "%.1f");
+    ImGui::SliderFloat("Sharpness", &settings.sharpness, 1.0f, 16.0f, "%.1f");
+    ImGui::SliderFloat("Smoothing", &settings.smoothing, 0.0f, 6.0f, "%.1f");
+    ImGui::SliderFloat("Alignment", &settings.alignment, 0.0f, 2.0f, "%.2f");
+    ImGui::SliderInt("Scale", &settings.scale, 1, 4);
+    ImGui::Unindent();
+    kuwahara.setSettings(settings);
+}
 
 void draw(DebugContext &context) {
     PostProcessor &postProcessor = context.sceneRenderer.getPostProcessor();
@@ -35,6 +48,10 @@ void draw(DebugContext &context) {
         }
         ImGui::SameLine();
         ImGui::Checkbox(pass.name.c_str(), &pass.isEnabled);
+        KuwaharaPass *kuwahara = dynamic_cast<KuwaharaPass *>(&pass);
+        if (kuwahara != nullptr && pass.isEnabled) {
+            drawKuwahara(*kuwahara);
+        }
         ImGui::PopID();
     }
     postProcessor.movePass(from, to);

@@ -1,23 +1,13 @@
 #include "postprocessor.h"
 
-#include "utils/shaderloader.h"
-
 #include <utility>
 
 void PostProcessor::initialize() {
     m_fullscreenQuad.create();
-    loadShader(m_copyShader, "shaders/copy.frag");
-}
-
-void PostProcessor::loadShader(ShaderProgram &shader, const std::string &fragmentPath) const {
-    ShaderLoader::load(shader, "shaders/fullscreen.vert", fragmentPath);
-    shader.bind();
-    shader.setInt(shader.getLocation("sourceTexture"), 0);
-    shader.unbind();
+    Pass::loadShader(m_copyShader, "shaders/copy.frag");
 }
 
 void PostProcessor::addPass(std::unique_ptr<Pass> pass) {
-    loadShader(pass->shader, pass->fragmentPath);
     pass->initialize();
     m_passes.push_back(std::move(pass));
 }
@@ -34,8 +24,11 @@ void PostProcessor::setSize(int width, int height) {
     if (width == m_buffers[0].getWidth() && height == m_buffers[0].getHeight()) {
         return;
     }
-    m_buffers[0].create(width, height, true);
-    m_buffers[1].create(width, height, false);
+    m_buffers[0].create(width, height, TextureFormat::Rgba8, true);
+    m_buffers[1].create(width, height);
+    for (std::unique_ptr<Pass> &pass : m_passes) {
+        pass->setSize(width, height);
+    }
 }
 
 void PostProcessor::begin() const {

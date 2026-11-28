@@ -1,10 +1,6 @@
 #include "texture2d.h"
 
-void Texture2D::create(int width, int height) {
-    create(width, height, nullptr);
-}
-
-void Texture2D::create(int width, int height, const unsigned char *pixels, bool isSrgb) {
+void Texture2D::create(int width, int height, TextureFormat format, const unsigned char *pixels) {
     cleanup();
     if (width <= 0 || height <= 0) {
         return;
@@ -14,8 +10,7 @@ void Texture2D::create(int width, int height, const unsigned char *pixels, bool 
 
     glGenTextures(1, &m_id);
     glBindTexture(GL_TEXTURE_2D, m_id);
-    GLint internalFormat = isSrgb ? GL_SRGB8_ALPHA8 : GL_RGBA;
-    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    glTexImage2D(GL_TEXTURE_2D, 0, static_cast<GLint>(format), m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);

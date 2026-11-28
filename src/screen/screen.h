@@ -2,6 +2,7 @@
 
 #include "camera/camerasystem.h"
 #include "interaction/interactionsystem.h"
+#include "render/postprocess/postprofile.h"
 #include "render/scenerenderer.h"
 #include "screen/motions.h"
 #include "screen/scene.h"
@@ -35,6 +36,7 @@ protected:
 
     Scene m_scene;
     Motions m_motions;
+    PostProfile m_postProfile;
     CameraSystem m_cameraSystem;
     InteractionSystem m_interactionSystem;
 

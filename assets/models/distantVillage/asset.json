@@ -1,6 +1,14 @@
 {
   "parts": ["houses"],
-  "shapes": ["a"],
-  "colors": {"main": {"houses": "distantVillageHouses"}},
-  "materials": {"distantVillageHouses": {"color": "textures/distantVillageHouses_color.png"}}
+  "shapes": ["a", "b"],
+  "colors": {
+    "main": {"shapes": ["a"], "houses": "distantVillageHouses"},
+    "painted": {"shapes": ["b"], "houses": "distantVillageHousesB"},
+    "paintedRed": {"shapes": ["b"], "houses": "distantVillageHousesRed"}
+  },
+  "materials": {
+    "distantVillageHouses": {"color": "textures/distantVillageHouses_color.png"},
+    "distantVillageHousesB": {"color": "textures/distantVillageHousesB_color.png"},
+    "distantVillageHousesRed": {"color": "textures/distantVillageHousesRed_color.png"}
+  }
 }

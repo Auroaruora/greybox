@@ -1106,7 +1106,7 @@
       "serves": "hill",
       "area": "hill village",
       "why": "Cottage next to the windmill; its windows light up in the evening.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
       "requests": []
     },
     "windmill": {
@@ -1115,7 +1115,7 @@
       "serves": "hill",
       "area": "hill village",
       "why": "The windmill on the knoll; its sails turn.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
       "requests": []
     },
     "distantVillage": {
@@ -1124,7 +1124,7 @@
       "serves": "hill",
       "area": "hill village",
       "why": "Houses on the far hill.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
       "requests": []
     },
     "fence": {

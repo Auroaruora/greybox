@@ -7,9 +7,11 @@
 
 static const std::string TourFile = "scenes/hill/tour.json";
 static const std::string Room = "room";
+static const KuwaharaSettings Kuwahara = {20.2f, 11.7f, 2.5f, 1.73f, 4};
 
 HillScreen::HillScreen(const std::string &name, const std::string &sceneFile) : Screen(name, sceneFile) {
     m_cameraSystem.add(std::make_unique<DebugController>());
+    m_postProfile.kuwahara = Kuwahara;
 
     std::vector<PathKeySource> keys;
     MotionReader::loadPath(TourFile, keys);

@@ -9,7 +9,9 @@
 struct Pass {
     Pass(const std::string &name, const std::string &fragmentPath);
     virtual ~Pass() = default;
+    static void loadShader(ShaderProgram &shader, const std::string &fragmentPath);
     virtual void initialize();
+    virtual void setSize(int width, int height);
     virtual void render(const Texture2D &source, const Framebuffer &target, const Quad &quad) const;
     virtual void cleanup();
 

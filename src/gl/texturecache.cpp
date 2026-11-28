@@ -18,7 +18,7 @@ const Texture2D *TextureCache::getTexture(const std::string &filepath) {
     }
 
     Texture2D &texture = m_textures[filepath];
-    texture.create(image.width, image.height, image.pixels.data(), true);
+    texture.create(image.width, image.height, TextureFormat::Srgba8, image.pixels.data());
     texture.generateMipmaps();
     texture.setRepeat(true);
     return &texture;

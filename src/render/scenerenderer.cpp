@@ -33,6 +33,9 @@ void SceneRenderer::initialize() {
 
     loadSky();
     m_postProcessor.initialize();
+    std::unique_ptr<KuwaharaPass> kuwahara = std::make_unique<KuwaharaPass>();
+    m_kuwahara = kuwahara.get();
+    m_postProcessor.addPass(std::move(kuwahara));
     for (const std::string &lut : LutNames) {
         m_postProcessor.addPass(std::make_unique<GradePass>(lut, "luts/" + lut + ".cube"));
     }
@@ -41,6 +44,22 @@ void SceneRenderer::initialize() {
 void SceneRenderer::setViewportSize(const glm::ivec2 &size) {
     m_viewportSize = size;
     m_postProcessor.setSize(size.x, size.y);
+}
+
+void SceneRenderer::usePostProfile(const PostProfile *profile) {
+    if (profile == m_postProfile) {
+        return;
+    }
+    m_postProfile = profile;
+    m_kuwahara->isEnabled = profile->kuwahara.has_value();
+    if (profile->kuwahara) {
+        m_kuwahara->setSettings(*profile->kuwahara);
+    }
+    for (const std::unique_ptr<Pass> &pass : m_postProcessor.getPasses()) {
+        if (dynamic_cast<GradePass *>(pass.get()) != nullptr) {
+            pass->isEnabled = pass->name == profile->lut;
+        }
+    }
 }
 
 void SceneRenderer::render(const Camera &camera, const RenderData &data) {

@@ -17,15 +17,22 @@
 enum class PanelSide {
     Left,
     Right,
+    Float,
 };
 
 static const float PanelWidth = 340.0f;
 static const float MinPanelWidth = 240.0f;
 
-static PanelSide s_panelSide = PanelSide::Right;
+static PanelSide s_panelSide = PanelSide::Float;
 
 static void placePanel() {
     const ImGuiViewport *viewport = ImGui::GetMainViewport();
+    if (s_panelSide == PanelSide::Float) {
+        ImVec2 corner(viewport->WorkPos.x + viewport->WorkSize.x, viewport->WorkPos.y);
+        ImGui::SetNextWindowPos(corner, ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
+        ImGui::SetNextWindowSize(ImVec2(PanelWidth, viewport->WorkSize.y), ImGuiCond_FirstUseEver);
+        return;
+    }
     bool isRight = s_panelSide == PanelSide::Right;
     float x = isRight ? viewport->WorkPos.x + viewport->WorkSize.x : viewport->WorkPos.x;
     float maxWidth = std::max(MinPanelWidth, viewport->WorkSize.x * 0.5f);
@@ -40,6 +47,8 @@ static void drawPanelSide() {
     ImGui::RadioButton("Left", &side, static_cast<int>(PanelSide::Left));
     ImGui::SameLine();
     ImGui::RadioButton("Right", &side, static_cast<int>(PanelSide::Right));
+    ImGui::SameLine();
+    ImGui::RadioButton("Float", &side, static_cast<int>(PanelSide::Float));
     s_panelSide = static_cast<PanelSide>(side);
 }
 
@@ -72,7 +81,11 @@ void draw(DebugContext &context) {
     Screen &screen = *context.screens[context.current];
 
     placePanel();
-    ImGui::Begin("Debug", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse;
+    if (s_panelSide != PanelSide::Float) {
+        flags |= ImGuiWindowFlags_NoMove;
+    }
+    ImGui::Begin("Debug", nullptr, flags);
     drawPanelSide();
     drawCapture(screen);
     InfoPanel::draw(context);
