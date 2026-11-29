@@ -1,7 +1,9 @@
 #include "camerasystem.h"
 
+#include "debug/debug.h"
 #include "screen/scene.h"
 
+#include <algorithm>
 #include <utility>
 
 void CameraSystem::add(std::unique_ptr<CameraController> controller) {
@@ -20,8 +22,9 @@ void CameraSystem::load(const Scene &scene) {
     m_startPose.heightAngle = data.heightAngle;
     m_camera.setFar(data.far);
 
+    m_viewpoints = scene.getViewpoints();
     for (auto &[name, controller] : m_controllers) {
-        controller->load(scene.getViewpoints());
+        controller->load(m_viewpoints);
     }
     reset();
 }
@@ -36,7 +39,8 @@ void CameraSystem::reset() {
 void CameraSystem::update(float deltaTime) {
     if (m_pathPlayer.isPlaying()) {
         m_pathPlayer.update(m_camera, deltaTime);
-        if (!m_pathPlayer.isPlaying()) {
+        if (!m_pathPlayer.isPlaying() && m_isEnteringController) {
+            m_isEnteringController = false;
             m_controller->enter(m_camera);
         }
         return;
@@ -52,7 +56,7 @@ void CameraSystem::setController(const std::string &name, float transitionTime) 
         return;
     }
     CameraController *controller = found->second.get();
-    if (isTransitioning() || controller == m_controller) {
+    if (isMoving() || controller == m_controller) {
         return;
     }
     m_controller = controller;
@@ -62,12 +66,48 @@ void CameraSystem::setController(const std::string &name, float transitionTime) 
         path.add(0.0f, m_camera.getPose());
         path.add(transitionTime, m_controller->getEnterPose(m_camera));
         m_pathPlayer.play(std::move(path));
+        m_isEnteringController = true;
         return;
     }
     m_controller->enter(m_camera);
 }
 
+void CameraSystem::moveTo(const CameraPose &pose, float duration) {
+    CameraPath path;
+    path.add(0.0f, m_camera.getPose());
+    path.add(duration, pose);
+    playPath(path);
+}
+
+void CameraSystem::setViewpoint(const std::string &name) {
+    const CameraPose *pose = findViewpoint(name);
+    if (pose != nullptr) {
+        setCamera(*pose);
+    }
+}
+
+void CameraSystem::moveToViewpoint(const std::string &name, float duration) {
+    const CameraPose *pose = findViewpoint(name);
+    if (pose != nullptr) {
+        moveTo(*pose, duration);
+    }
+}
+
+const CameraPose *CameraSystem::findViewpoint(const std::string &name) const {
+    auto found = std::find_if(m_viewpoints.begin(), m_viewpoints.end(), [&name](const Viewpoint &viewpoint) {
+        return viewpoint.name == name;
+    });
+    if (found == m_viewpoints.end()) {
+        LOG_INFO("camera: no viewpoint named " << name);
+        return nullptr;
+    }
+    return &found->pose;
+}
+
 void CameraSystem::playPath(const CameraPath &path) {
+    m_controller = nullptr;
+    m_isEnteringController = false;
+    m_camera.setPose(path.getPose(0.0f));
     m_pathPlayer.play(path);
 }
 
@@ -96,6 +136,10 @@ std::vector<std::string> CameraSystem::getControllerNames() const {
     return names;
 }
 
-bool CameraSystem::isTransitioning() const {
+const std::vector<Viewpoint> &CameraSystem::getViewpoints() const {
+    return m_viewpoints;
+}
+
+bool CameraSystem::isMoving() const {
     return m_pathPlayer.isPlaying();
 }

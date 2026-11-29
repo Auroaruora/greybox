@@ -14,5 +14,7 @@ protected:
 
 private:
     CameraPath m_tour;
+    CameraPath m_returnTour;
     bool m_isTouring = false;
+    bool m_isReturning = false;
 };

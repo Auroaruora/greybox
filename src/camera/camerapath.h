@@ -6,11 +6,6 @@
 
 #include <vector>
 
-struct CameraKey {
-    float time = 0.0f;
-    CameraPose pose;
-};
-
 struct PathPoint {
     glm::vec3 position = glm::vec3(0.0f);
     glm::quat rotation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
@@ -29,6 +24,7 @@ public:
 
     CameraPose getPose(float time) const;
     float getDuration() const;
+    CameraPath reversed() const;
 
 private:
     void updateNodes();

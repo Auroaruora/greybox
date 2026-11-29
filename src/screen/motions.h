@@ -12,8 +12,12 @@ class Motions {
 public:
     void load(const Scene &scene, MeshCache &meshCache, const std::string &file);
     void update(Scene &scene, float deltaTime);
+    void setTime(Scene &scene, float time);
+    void setRate(float rate);
 
 private:
+    void apply(Scene &scene) const;
+
     struct Motion {
         std::vector<int> shapes;
         std::vector<glm::mat4> bases;
@@ -26,4 +30,5 @@ private:
 
     std::vector<Motion> m_motions;
     float m_time = 0.0f;
+    float m_rate = 1.0f;
 };

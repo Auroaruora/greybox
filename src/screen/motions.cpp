@@ -78,7 +78,20 @@ void Motions::update(Scene &scene, float deltaTime) {
     if (m_motions.empty()) {
         return;
     }
-    m_time += deltaTime;
+    m_time += deltaTime * m_rate;
+    apply(scene);
+}
+
+void Motions::setTime(Scene &scene, float time) {
+    m_time = time;
+    apply(scene);
+}
+
+void Motions::setRate(float rate) {
+    m_rate = rate;
+}
+
+void Motions::apply(Scene &scene) const {
     for (const Motion &motion : m_motions) {
         glm::vec3 angles = motion.spin * m_time + motion.sway * std::sin(TwoPi * m_time / motion.period);
         glm::mat3 rotation = motion.frame * getRotation(angles) * glm::transpose(motion.frame);

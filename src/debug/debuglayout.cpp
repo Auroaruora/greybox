@@ -58,7 +58,7 @@ static void drawCapture(Screen &screen) {
     if (ImGui::Button("Screenshot")) {
         Capture::request(screen, CameraPanel::getActiveViewpoint(screen));
     }
-    if (!screen.getScene().getViewpoints().empty()) {
+    if (!screen.getCameraSystem().getViewpoints().empty()) {
         ImGui::SameLine();
         if (ImGui::Button("Capture all")) {
             Capture::startBatch(screen);

@@ -63,8 +63,6 @@ add_executable(${PROJECT_NAME}
     src/camera/cameracontroller.h
     src/camera/debugcontroller.cpp
     src/camera/debugcontroller.h
-    src/camera/focuscontroller.cpp
-    src/camera/focuscontroller.h
     src/camera/pathplayer.cpp
     src/camera/pathplayer.h
     src/camera/seatedcontroller.cpp
@@ -169,6 +167,8 @@ add_executable(${PROJECT_NAME}
 
     src/utils/assetreader.cpp
     src/utils/assetreader.h
+    src/utils/camerapathreader.cpp
+    src/utils/camerapathreader.h
     src/utils/imageloader.cpp
     src/utils/imageloader.h
     src/utils/lutloader.cpp

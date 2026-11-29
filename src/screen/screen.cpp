@@ -34,7 +34,7 @@ void Screen::update(App &app, float deltaTime, const glm::vec2 &cursorNdc, float
 
     const Camera &camera = m_cameraSystem.getCamera();
     std::optional<Ray> pointer;
-    if (!m_cameraSystem.isTransitioning()) {
+    if (!m_cameraSystem.isMoving()) {
         pointer = camera.getRayThrough(cursorNdc);
     }
     m_interactionSystem.update(m_scene, camera, pointer, deltaTime);
