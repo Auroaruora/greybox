@@ -1,10 +1,10 @@
 #pragma once
 
+#include "animation/animator.h"
 #include "camera/camerasystem.h"
 #include "interaction/interactionsystem.h"
 #include "render/postprocess/postprofile.h"
 #include "render/scenerenderer.h"
-#include "screen/motions.h"
 #include "screen/scene.h"
 
 #include <memory>
@@ -35,7 +35,7 @@ protected:
     virtual void handleEvents(App &app);
 
     Scene m_scene;
-    Motions m_motions;
+    Animator m_animator;
     PostProfile m_postProfile;
     CameraSystem m_cameraSystem;
     InteractionSystem m_interactionSystem;

@@ -18,6 +18,7 @@ private:
         Seated,
         Focusing,
         Focused,
+        Unfocusing,
         Pushing,
         Away,
         Returning,

@@ -14,7 +14,7 @@ void CameraSystem::add(std::unique_ptr<CameraController> controller) {
     m_controllers[added->getName()] = std::move(controller);
 }
 
-void CameraSystem::load(const Scene &scene) {
+void CameraSystem::load(const Scene &scene, const std::map<std::string, CameraClip> &clips) {
     const SceneCameraData &data = scene.getCameraData();
     m_startPose.position = glm::vec3(data.pos);
     m_startPose.look = glm::vec3(data.look);
@@ -25,6 +25,13 @@ void CameraSystem::load(const Scene &scene) {
     m_viewpoints = scene.getViewpoints();
     for (auto &[name, controller] : m_controllers) {
         controller->load(m_viewpoints);
+    }
+
+    for (const auto &[name, clip] : clips) {
+        CameraPath &path = m_paths[name];
+        for (const CameraKey &key : clip.keys) {
+            path.add(key.time, key.pose);
+        }
     }
     reset();
 }
@@ -37,46 +44,18 @@ void CameraSystem::reset() {
 }
 
 void CameraSystem::update(float deltaTime) {
-    if (m_pathPlayer.isPlaying()) {
-        m_pathPlayer.update(m_camera, deltaTime);
-        if (!m_pathPlayer.isPlaying() && m_isEnteringController) {
-            m_isEnteringController = false;
-            m_controller->enter(m_camera);
-        }
-        return;
-    }
     if (m_controller != nullptr) {
         m_controller->update(m_camera, deltaTime);
     }
 }
 
-void CameraSystem::setController(const std::string &name, float transitionTime) {
+void CameraSystem::setController(const std::string &name) {
     auto found = m_controllers.find(name);
-    if (found == m_controllers.end()) {
+    if (found == m_controllers.end() || found->second.get() == m_controller) {
         return;
     }
-    CameraController *controller = found->second.get();
-    if (isMoving() || controller == m_controller) {
-        return;
-    }
-    m_controller = controller;
-
-    if (transitionTime > 0.0f) {
-        CameraPath path;
-        path.add(0.0f, m_camera.getPose());
-        path.add(transitionTime, m_controller->getEnterPose(m_camera));
-        m_pathPlayer.play(std::move(path));
-        m_isEnteringController = true;
-        return;
-    }
+    m_controller = found->second.get();
     m_controller->enter(m_camera);
-}
-
-void CameraSystem::moveTo(const CameraPose &pose, float duration) {
-    CameraPath path;
-    path.add(0.0f, m_camera.getPose());
-    path.add(duration, pose);
-    playPath(path);
 }
 
 void CameraSystem::setViewpoint(const std::string &name) {
@@ -88,9 +67,13 @@ void CameraSystem::setViewpoint(const std::string &name) {
 
 void CameraSystem::moveToViewpoint(const std::string &name, float duration) {
     const CameraPose *pose = findViewpoint(name);
-    if (pose != nullptr) {
-        moveTo(*pose, duration);
+    if (pose == nullptr) {
+        return;
     }
+    CameraPath path;
+    path.add(0.0f, m_camera.getPose());
+    path.add(duration, *pose);
+    startPath(path);
 }
 
 const CameraPose *CameraSystem::findViewpoint(const std::string &name) const {
@@ -104,11 +87,19 @@ const CameraPose *CameraSystem::findViewpoint(const std::string &name) const {
     return &found->pose;
 }
 
-void CameraSystem::playPath(const CameraPath &path) {
-    m_controller = nullptr;
-    m_isEnteringController = false;
-    m_camera.setPose(path.getPose(0.0f));
-    m_pathPlayer.play(path);
+void CameraSystem::playPath(const std::string &name) {
+    auto found = m_paths.find(name);
+    if (found == m_paths.end()) {
+        LOG_ERROR("camera: no path named " << name);
+        return;
+    }
+    startPath(found->second);
+}
+
+void CameraSystem::startPath(const CameraPath &path) {
+    m_pathController.setPath(path);
+    m_controller = &m_pathController;
+    m_controller->enter(m_camera);
 }
 
 void CameraSystem::setCamera(const CameraPose &pose) {
@@ -140,6 +131,6 @@ const std::vector<Viewpoint> &CameraSystem::getViewpoints() const {
     return m_viewpoints;
 }
 
-bool CameraSystem::isMoving() const {
-    return m_pathPlayer.isPlaying();
+bool CameraSystem::isPlayingPath() const {
+    return m_controller == &m_pathController && m_pathController.isPlaying();
 }

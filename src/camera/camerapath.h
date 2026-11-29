@@ -24,7 +24,6 @@ public:
 
     CameraPose getPose(float time) const;
     float getDuration() const;
-    CameraPath reversed() const;
 
 private:
     void updateNodes();

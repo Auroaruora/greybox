@@ -1,0 +1,6 @@
+{
+  "lighting": {
+    "wake": {"keys": [{"time": 0, "state": "night"}, {"time": 2.5, "state": "dawn"}]},
+    "sleep": {"keys": [{"time": 0, "state": "dawn"}, {"time": 2.5, "state": "night"}]}
+  }
+}
