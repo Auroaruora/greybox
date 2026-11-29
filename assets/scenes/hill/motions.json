@@ -1,7 +1,0 @@
-{
-  "windmill01/blades": {"pivot": "center", "spin": [0, 0, 30]},
-  "clouds01": {"pivot": "origin", "spin": [0, 0.2, 0]},
-  "oakTree01/canopy": {"pivot": "base", "sway": [1.2, 0, 0.8], "period": 4.0},
-  "knollTree01/tree": {"pivot": "base", "sway": [0.6, 0, 0.4], "period": 5.0},
-  "clothesline01/clothes": {"pivot": "top", "sway": [0, 0, 8], "period": 2.6}
-}

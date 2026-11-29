@@ -7,6 +7,57 @@
 #include <algorithm>
 #include <sstream>
 
+static const SceneColor NoEmission = SceneColor(0.0f, 0.0f, 0.0f, 1.0f);
+
+static const SceneLightData *findLight(const std::vector<SceneLightData> &lights, const std::string &name) {
+    auto found = std::find_if(lights.begin(), lights.end(), [&name](const SceneLightData &light) {
+        return light.name == name;
+    });
+    return found == lights.end() ? nullptr : &*found;
+}
+
+static const SceneColor &getEmission(const LightingState &lighting, const std::string &name) {
+    auto found = lighting.emissive.find(name);
+    return found == lighting.emissive.end() ? NoEmission : found->second;
+}
+
+static glm::vec4 blendDirection(const glm::vec4 &from, const glm::vec4 &to, float t) {
+    glm::vec3 direction = glm::mix(glm::vec3(from), glm::vec3(to), t);
+    float length = glm::length(direction);
+    if (length < 0.0001f) {
+        return t < 0.5f ? from : to;
+    }
+    return glm::vec4(direction / length, 0.0f);
+}
+
+static SceneLightData blendLight(const SceneLightData &from, const SceneLightData *to, float t) {
+    SceneLightData light = from;
+    if (to == nullptr) {
+        light.color = from.color * (1.0f - t);
+        return light;
+    }
+    light.color = glm::mix(from.color, to->color, t);
+    light.pos = glm::mix(from.pos, to->pos, t);
+    if (light.type != LightType::LIGHT_POINT) {
+        light.dir = blendDirection(from.dir, to->dir, t);
+    }
+    return light;
+}
+
+static std::optional<glm::vec3> blendShade(const std::optional<glm::vec3> &from, const std::optional<glm::vec3> &to, float t) {
+    if (from && to) {
+        return glm::mix(*from, *to, t);
+    }
+    return t < 0.5f ? from : to;
+}
+
+static std::optional<SkyColors> blendSky(const std::optional<SkyColors> &from, const std::optional<SkyColors> &to, float t) {
+    if (from && to) {
+        return SkyColors{glm::mix(from->zenith, to->zenith, t), glm::mix(from->horizon, to->horizon, t)};
+    }
+    return t < 0.5f ? from : to;
+}
+
 bool Scene::load(const std::string &filepath, MeshCache &meshCache) {
     auto getMaterial = [&meshCache](const std::string &meshfile) { return meshCache.getMaterialName(meshfile); };
     RenderData parsed;
@@ -22,6 +73,16 @@ bool Scene::load(const std::string &filepath, MeshCache &meshCache) {
     m_lightingStates = std::move(lightingStates);
     m_viewpoints = std::move(viewpoints);
     m_lightingName.clear();
+    m_emissiveShapes.clear();
+    for (int i = 0; i < static_cast<int>(m_data.shapes.size()); i++) {
+        const std::string &name = m_data.shapes[i].primitive.name;
+        bool isEmissive = std::any_of(m_lightingStates.begin(), m_lightingStates.end(), [&name](const LightingState &lighting) {
+            return lighting.emissive.contains(name);
+        });
+        if (isEmissive) {
+            m_emissiveShapes.push_back(i);
+        }
+    }
     if (!m_lightingStates.empty()) {
         setLighting(m_lightingStates[0].name);
     }
@@ -107,11 +168,20 @@ void Scene::setShapeEmissiveMap(int index, const Texture2D *texture) {
     m_data.shapes[index].emissiveMap = texture;
 }
 
-void Scene::setLighting(const std::string &name) {
+const LightingState *Scene::findLighting(const std::string &name) const {
     auto found = std::find_if(m_lightingStates.begin(), m_lightingStates.end(), [&name](const LightingState &lighting) {
         return lighting.name == name;
     });
     if (found == m_lightingStates.end()) {
+        LOG_INFO("scene: no lighting named " << name);
+        return nullptr;
+    }
+    return &*found;
+}
+
+void Scene::setLighting(const std::string &name) {
+    const LightingState *found = findLighting(name);
+    if (found == nullptr) {
         return;
     }
     const LightingState &lighting = *found;
@@ -125,12 +195,43 @@ void Scene::setLighting(const std::string &name) {
         shape.emissiveEnabled = true;
         SceneMaterial &material = shape.primitive.material;
 
-        auto emissive = lighting.emissive.find(shape.primitive.name);
-        if (emissive != lighting.emissive.end()) {
-            material.cEmissive = emissive->second;
-        } else {
-            material.cEmissive = SceneColor(0.0f, 0.0f, 0.0f, 1.0f);
+        material.cEmissive = getEmission(lighting, shape.primitive.name);
+    }
+}
+
+void Scene::blendLighting(const std::string &from, const std::string &to, float t) {
+    const LightingState *a = findLighting(from);
+    const LightingState *b = findLighting(to);
+    if (a == nullptr || b == nullptr) {
+        return;
+    }
+    m_lightingName = t < 0.5f ? a->name : b->name;
+    m_data.globalData.ambientLight = glm::mix(a->ambient, b->ambient, t);
+    m_data.sky = blendSky(a->sky, b->sky, t);
+    m_data.toonShade = blendShade(a->toonShade, b->toonShade, t);
+
+    std::vector<SceneLightData> lights;
+    for (const SceneLightData &light : a->lights) {
+        const SceneLightData *other = findLight(b->lights, light.name);
+        if (other != nullptr || t < 1.0f) {
+            lights.push_back(blendLight(light, other, t));
         }
+    }
+    for (const SceneLightData &light : b->lights) {
+        if (findLight(a->lights, light.name) == nullptr && t > 0.0f) {
+            lights.push_back(blendLight(light, nullptr, 1.0f - t));
+        }
+    }
+    for (SceneLightData &light : lights) {
+        const SceneLightData *current = findLight(m_data.lights, light.name);
+        light.enabled = current == nullptr || current->enabled;
+    }
+    m_data.lights = std::move(lights);
+
+    for (int index : m_emissiveShapes) {
+        SceneMaterial &material = m_data.shapes[index].primitive.material;
+        const std::string &name = m_data.shapes[index].primitive.name;
+        material.cEmissive = glm::mix(getEmission(*a, name), getEmission(*b, name), t);
     }
 }
 

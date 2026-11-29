@@ -82,15 +82,6 @@ float CameraPath::getDuration() const {
     return m_keys.empty() ? 0.0f : m_keys.back().time;
 }
 
-CameraPath CameraPath::reversed() const {
-    CameraPath path;
-    float duration = getDuration();
-    for (const CameraKey &key : m_keys) {
-        path.add(duration - key.time, key.pose);
-    }
-    return path;
-}
-
 void CameraPath::updateNodes() {
     m_nodes.resize(m_keys.size());
     for (size_t i = 0; i < m_keys.size(); i++) {

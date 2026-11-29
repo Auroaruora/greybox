@@ -15,6 +15,7 @@ public:
     void loadTextures(TextureCache &textureCache);
     void setLightEnabled(int index, bool enabled);
     void setLighting(const std::string &name);
+    void blendLighting(const std::string &from, const std::string &to, float t);
     void setShapeTransform(int index, const glm::mat4 &ctm);
     void setShapeVisible(int index, bool visible);
     void setShapeEmissiveMap(int index, const Texture2D *texture);
@@ -31,9 +32,12 @@ public:
     std::string getSummary() const;
 
 private:
+    const LightingState *findLighting(const std::string &name) const;
+
     RenderData m_data;
     std::string m_filepath;
     std::vector<LightingState> m_lightingStates;
     std::string m_lightingName;
+    std::vector<int> m_emissiveShapes;
     std::vector<Viewpoint> m_viewpoints;
 };

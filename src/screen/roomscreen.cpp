@@ -15,10 +15,11 @@ static const int StartImage = 0;
 static const int EndImage = 1;
 static const std::string Seated = "seated";
 static const std::string Hill = "hill";
+static const std::string SeatedViewpoint = "Cam_Seated";
 static const std::string FocusViewpoint = "Cam_Focus";
 static const std::string CanvasViewpoint = "Cam_Canvas";
-static const std::string DayLighting = "dawn";
-static const std::string NightLighting = "night";
+static const std::string Wake = "wake";
+static const std::string Sleep = "sleep";
 static const float FocusTime = 0.5f;
 static const float PushTime = 0.8f;
 static const float PullTime = 2.5f;
@@ -38,9 +39,10 @@ RoomScreen::RoomScreen(const std::string &name, const std::string &sceneFile) : 
 
 void RoomScreen::enter() {
     m_monitor->showImage(m_scene, m_isHillAtEnd ? EndImage : StartImage);
-    m_scene.setLighting(m_isHillAtEnd ? DayLighting : NightLighting);
     m_cameraSystem.setViewpoint(CanvasViewpoint);
     m_cameraSystem.moveToViewpoint(FocusViewpoint, PullTime);
+    m_animator.playLighting(m_isHillAtEnd ? Wake : Sleep);
+    m_animator.update(0.0f, m_scene);
     m_state = State::Returning;
 }
 
@@ -54,7 +56,7 @@ void RoomScreen::handleEvents(App &app) {
         break;
     case State::Focusing:
     case State::Returning:
-        if (!m_cameraSystem.isMoving()) {
+        if (!m_cameraSystem.isPlayingPath()) {
             m_state = State::Focused;
         }
         break;
@@ -64,12 +66,18 @@ void RoomScreen::handleEvents(App &app) {
             m_cameraSystem.moveToViewpoint(CanvasViewpoint, PushTime);
             m_state = State::Pushing;
         } else if (Input::getButtonDown(Action::Back)) {
-            m_cameraSystem.setController(Seated, FocusTime);
+            m_cameraSystem.moveToViewpoint(SeatedViewpoint, FocusTime);
+            m_state = State::Unfocusing;
+        }
+        break;
+    case State::Unfocusing:
+        if (!m_cameraSystem.isPlayingPath()) {
+            m_cameraSystem.setController(Seated);
             m_state = State::Seated;
         }
         break;
     case State::Pushing:
-        if (!m_cameraSystem.isMoving()) {
+        if (!m_cameraSystem.isPlayingPath()) {
             app.setScreen(Hill);
             m_state = State::Away;
         }

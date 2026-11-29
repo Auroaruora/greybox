@@ -56,6 +56,9 @@ add_executable(${PROJECT_NAME}
     src/window.cpp
     src/window.h
 
+    src/animation/animator.cpp
+    src/animation/animator.h
+
     src/camera/camera.cpp
     src/camera/camera.h
     src/camera/camerapath.cpp
@@ -67,8 +70,8 @@ add_executable(${PROJECT_NAME}
     src/camera/cameracontroller.h
     src/camera/debugcontroller.cpp
     src/camera/debugcontroller.h
-    src/camera/pathplayer.cpp
-    src/camera/pathplayer.h
+    src/camera/pathcontroller.cpp
+    src/camera/pathcontroller.h
     src/camera/seatedcontroller.cpp
     src/camera/seatedcontroller.h
 
@@ -159,8 +162,6 @@ add_executable(${PROJECT_NAME}
 
     src/screen/hillscreen.cpp
     src/screen/hillscreen.h
-    src/screen/motions.cpp
-    src/screen/motions.h
     src/screen/roomscreen.cpp
     src/screen/roomscreen.h
     src/screen/scene.cpp
@@ -169,16 +170,15 @@ add_executable(${PROJECT_NAME}
     src/screen/screen.h
 
 
+    src/utils/animationdata.h
+    src/utils/animationreader.cpp
+    src/utils/animationreader.h
     src/utils/assetreader.cpp
     src/utils/assetreader.h
-    src/utils/camerapathreader.cpp
-    src/utils/camerapathreader.h
     src/utils/imageloader.cpp
     src/utils/imageloader.h
     src/utils/lutloader.cpp
     src/utils/lutloader.h
-    src/utils/motionreader.cpp
-    src/utils/motionreader.h
     src/utils/objloader.cpp
     src/utils/objloader.h
     src/utils/paths.cpp

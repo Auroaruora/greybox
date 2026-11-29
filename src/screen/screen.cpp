@@ -1,5 +1,7 @@
 #include "screen.h"
 
+#include "utils/animationreader.h"
+
 #include <filesystem>
 #include <optional>
 
@@ -9,15 +11,16 @@ Screen::Screen(const std::string &name, const std::string &sceneFile) {
 }
 
 bool Screen::load(MeshCache &meshCache, TextureCache &textureCache) {
-    if (!m_scene.load(m_sceneFile, meshCache)) {
+    std::filesystem::path folder = std::filesystem::path(m_sceneFile).parent_path().parent_path();
+    AnimationData animations;
+    if (!m_scene.load(m_sceneFile, meshCache) || !AnimationReader::load((folder / "animations.json").string(), animations)) {
         return false;
     }
     m_scene.loadMeshes(meshCache);
     m_scene.loadTextures(textureCache);
-    m_cameraSystem.load(m_scene);
+    m_cameraSystem.load(m_scene, animations.camera);
     m_interactionSystem.load(m_scene, meshCache, textureCache);
-    std::filesystem::path folder = std::filesystem::path(m_sceneFile).parent_path().parent_path();
-    m_motions.load(m_scene, meshCache, (folder / "motions.json").string());
+    m_animator.load(m_scene, meshCache, animations);
     return true;
 }
 
@@ -28,13 +31,13 @@ void Screen::handleEvents(App &app) {
 }
 
 void Screen::update(App &app, float deltaTime, const glm::vec2 &cursorNdc, float aspectRatio) {
-    m_motions.update(m_scene, deltaTime);
     m_cameraSystem.setAspectRatio(aspectRatio);
     m_cameraSystem.update(deltaTime);
+    m_animator.update(deltaTime, m_scene);
 
     const Camera &camera = m_cameraSystem.getCamera();
     std::optional<Ray> pointer;
-    if (!m_cameraSystem.isMoving()) {
+    if (!m_cameraSystem.isPlayingPath()) {
         pointer = camera.getRayThrough(cursorNdc);
     }
     m_interactionSystem.update(m_scene, camera, pointer, deltaTime);
