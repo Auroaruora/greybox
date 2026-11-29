@@ -12,7 +12,7 @@ env:
 
 jobs:
   export:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -51,13 +51,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-latest
             platform: macos
             cmake-args: ""
-          - os: ubuntu-24.04
+          - os: ubuntu-latest
             platform: linux
             cmake-args: "-DGLFW_BUILD_WAYLAND=OFF"
-          - os: windows-2022
+          - os: windows-latest
             platform: windows
             cmake-args: ""
     runs-on: ${{ matrix.os }}
