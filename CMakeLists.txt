@@ -25,6 +25,10 @@ add_library(glew STATIC external/glew/src/glew.c)
 target_include_directories(glew PUBLIC external/glew/include)
 target_compile_definitions(glew PUBLIC GLEW_STATIC GLEW_NO_GLU)
 target_link_libraries(glew PUBLIC OpenGL::GL)
+if (UNIX AND NOT APPLE)
+    find_package(X11 REQUIRED)
+    target_link_libraries(glew PUBLIC X11::X11)
+endif()
 
 if (NOT EXISTS ${CMAKE_SOURCE_DIR}/external/imgui/imgui.h)
     message(FATAL_ERROR "external/imgui is empty. Run: git submodule update --init --recursive")
@@ -188,13 +192,17 @@ add_executable(${PROJECT_NAME}
     src/utils/shaderloader.h
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE src external/json external/stb)
+target_include_directories(${PROJECT_NAME} PRIVATE external/json external/stb)
+if (MSVC)
+    target_include_directories(${PROJECT_NAME} PRIVATE src)
+else()
+    target_compile_options(${PROJECT_NAME} PRIVATE -iquote ${CMAKE_SOURCE_DIR}/src)
+endif()
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     GLFW_INCLUDE_NONE
     GLM_ENABLE_EXPERIMENTAL
     ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets"
-    CAPTURES_DIR="${CMAKE_SOURCE_DIR}/captures"
     $<$<NOT:$<CONFIG:Release>>:DEBUG_TOOLS>
 )
 

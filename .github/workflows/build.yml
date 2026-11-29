@@ -1,0 +1,127 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  BLENDER_VERSION: 4.5.0
+  BLENDER_URL: https://download.blender.org/release/Blender4.5/blender-4.5.0-macos-arm64.dmg
+
+jobs:
+  export:
+    runs-on: macos-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Restore Blender
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: blender-app
+          key: blender-${{ env.BLENDER_VERSION }}-macos-arm64
+
+      - name: Install Blender
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -L -o blender.dmg "$BLENDER_URL"
+          hdiutil attach blender.dmg -mountpoint /Volumes/Blender -nobrowse
+          mkdir -p blender-app
+          cp -R /Volumes/Blender/Blender.app blender-app/
+          hdiutil detach /Volumes/Blender
+
+      - name: Export models
+        run: blender-app/Blender.app/Contents/MacOS/Blender -b --python-exit-code 1 --python blender/tools/export_assets.py
+
+      - name: Upload exported models
+        uses: actions/upload-artifact@v4
+        with:
+          name: exported-models
+          path: |
+            assets/models/*/*.obj
+            assets/materials/palette.json
+          retention-days: 1
+
+  build:
+    needs: export
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: macos
+            cmake-args: ""
+          - os: ubuntu-latest
+            platform: linux
+            cmake-args: "-DGLFW_BUILD_WAYLAND=OFF"
+          - os: windows-latest
+            platform: windows
+            cmake-args: ""
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out code and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Linux libraries
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev
+
+      - name: Build Debug
+        run: |
+          cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug ${{ matrix.cmake-args }}
+          cmake --build build-debug --config Debug -j 4
+
+      - name: Build Release
+        run: |
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake-args }}
+          cmake --build build-release --config Release -j 4
+
+      - name: Download exported models
+        uses: actions/download-artifact@v4
+        with:
+          name: exported-models
+          path: assets
+
+      - name: Package
+        run: |
+          for config in debug release; do
+            folder="package/greybox-$config"
+            mkdir -p "$folder"
+            if [ "${{ matrix.platform }}" = "windows" ]; then
+              if [ "$config" = "debug" ]; then output=Debug; else output=Release; fi
+              cp "build-$config/$output/greybox.exe" "$folder/"
+            else
+              cp "build-$config/greybox" "$folder/"
+            fi
+            cp -R assets "$folder/assets"
+            archive="greybox-$config-${{ matrix.platform }}.zip"
+            case "${{ matrix.platform }}" in
+              macos) ditto -c -k --keepParent "$folder" "$archive" ;;
+              linux) (cd package && zip -qry "../$archive" "greybox-$config") ;;
+              windows) (cd package && 7z a -tzip "../$archive" "greybox-$config" > /dev/null) ;;
+            esac
+          done
+
+      - name: Upload Debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: greybox-debug-${{ matrix.platform }}
+          path: greybox-debug-${{ matrix.platform }}.zip
+          retention-days: 14
+
+      - name: Upload Release
+        uses: actions/upload-artifact@v4
+        with:
+          name: greybox-release-${{ matrix.platform }}
+          path: greybox-release-${{ matrix.platform }}.zip
+          retention-days: 14
