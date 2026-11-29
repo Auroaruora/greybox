@@ -83,6 +83,7 @@ void App::setScreen(const std::string &name) {
     for (int i = 0; i < static_cast<int>(m_screens.size()); i++) {
         if (m_screens[i]->getName() == name) {
             m_current = i;
+            m_screens[i]->getCameraSystem().setAspectRatio(m_window.getAspectRatio());
             m_screens[i]->enter();
             return;
         }

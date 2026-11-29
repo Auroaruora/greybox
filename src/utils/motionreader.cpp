@@ -43,23 +43,3 @@ bool MotionReader::loadMotions(const std::string &file, std::vector<MotionSource
     }
     return true;
 }
-
-bool MotionReader::loadPath(const std::string &file, std::vector<PathKeySource> &keys) {
-    try {
-        std::ifstream stream(Paths::getAssetPath(file));
-        json data = json::parse(stream);
-        for (const json &entry : data) {
-            PathKeySource key;
-            key.time = entry.at("time").get<float>();
-            key.position = readVec3(entry.at("position"));
-            key.look = readVec3(entry.at("look"));
-            key.up = readVec3(entry.at("up"));
-            key.heightAngle = glm::radians(entry.at("heightAngle").get<float>());
-            keys.push_back(key);
-        }
-    } catch (const std::exception &error) {
-        LOG_ERROR(file << ": " << error.what());
-        return false;
-    }
-    return true;
-}

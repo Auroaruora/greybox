@@ -5,14 +5,23 @@
 static const std::string Icon = "interact";
 static const std::string ScreenSuffix = "_screen";
 
-Monitor::Monitor(const std::string &name, const std::string &imageFile) : Interactable(name, Icon) {
-    m_imageFile = imageFile;
+Monitor::Monitor(const std::string &name, const std::vector<std::string> &imageFiles) : Interactable(name, Icon) {
+    m_imageFiles = imageFiles;
 }
 
 void Monitor::load(Scene &scene, MeshCache &meshCache, TextureCache &textureCache) {
     Interactable::load(scene, meshCache, textureCache);
-    int screen = getPart(scene, getName() + ScreenSuffix);
-    if (screen >= 0) {
-        setPartEmissiveMap(scene, screen, textureCache.getTexture(m_imageFile));
+    m_screen = getPart(scene, getName() + ScreenSuffix);
+    m_images.clear();
+    for (const std::string &file : m_imageFiles) {
+        m_images.push_back(textureCache.getTexture(file));
     }
+    showImage(scene, 0);
+}
+
+void Monitor::showImage(Scene &scene, int index) const {
+    if (m_screen < 0 || index < 0 || index >= static_cast<int>(m_images.size())) {
+        return;
+    }
+    setPartEmissiveMap(scene, m_screen, m_images[index]);
 }

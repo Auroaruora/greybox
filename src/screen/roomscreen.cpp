@@ -2,7 +2,6 @@
 
 #include "app.h"
 #include "camera/debugcontroller.h"
-#include "camera/focuscontroller.h"
 #include "camera/seatedcontroller.h"
 #include "debug/debug.h"
 #include "input/input.h"
@@ -11,37 +10,80 @@
 #include "interaction/mug.h"
 
 static const std::string MonitorName = "monitor";
-static const std::string ScreenImage = "ui/monitor/mountains.png";
-static const std::string Focus = "focus";
+static const std::vector<std::string> MonitorImages = {"ui/monitor/windmill_hill.png", "ui/monitor/windmill_hill_end.png"};
+static const int StartImage = 0;
+static const int EndImage = 1;
 static const std::string Seated = "seated";
 static const std::string Hill = "hill";
-static const float FocusTransitionTime = 0.5f;
+static const std::string FocusViewpoint = "Cam_Focus";
+static const std::string CanvasViewpoint = "Cam_Canvas";
+static const std::string DayLighting = "dawn";
+static const std::string NightLighting = "night";
+static const float FocusTime = 0.5f;
+static const float PushTime = 0.8f;
+static const float PullTime = 2.5f;
 
 RoomScreen::RoomScreen(const std::string &name, const std::string &sceneFile) : Screen(name, sceneFile) {
     m_cameraSystem.add(std::make_unique<SeatedController>());
-    m_cameraSystem.add(std::make_unique<FocusController>());
     if (debug::ToolsEnabled) {
         m_cameraSystem.add(std::make_unique<DebugController>());
     }
 
     m_interactionSystem.add(std::make_unique<LightSwitch>("deskLamp", "Light_Lamp"));
     m_interactionSystem.add(std::make_unique<Mug>("mug"));
-    m_interactionSystem.add(std::make_unique<Monitor>(MonitorName, ScreenImage));
+    std::unique_ptr<Monitor> monitor = std::make_unique<Monitor>(MonitorName, MonitorImages);
+    m_monitor = monitor.get();
+    m_interactionSystem.add(std::move(monitor));
+}
+
+void RoomScreen::enter() {
+    m_monitor->showImage(m_scene, m_isHillAtEnd ? EndImage : StartImage);
+    m_scene.setLighting(m_isHillAtEnd ? DayLighting : NightLighting);
+    m_cameraSystem.setViewpoint(CanvasViewpoint);
+    m_cameraSystem.moveToViewpoint(FocusViewpoint, PullTime);
+    m_state = State::Returning;
 }
 
 void RoomScreen::handleEvents(App &app) {
-    for (const GameEvent &event : m_interactionSystem.getEvents()) {
-        if (event.type != EventType::Click || event.source != MonitorName) {
-            continue;
+    switch (m_state) {
+    case State::Seated:
+        if (isMonitorClicked()) {
+            m_cameraSystem.moveToViewpoint(FocusViewpoint, FocusTime);
+            m_state = State::Focusing;
         }
-        if (m_cameraSystem.getControllerName() == Focus) {
+        break;
+    case State::Focusing:
+    case State::Returning:
+        if (!m_cameraSystem.isMoving()) {
+            m_state = State::Focused;
+        }
+        break;
+    case State::Focused:
+        if (isMonitorClicked()) {
+            m_isHillAtEnd = !m_isHillAtEnd;
+            m_cameraSystem.moveToViewpoint(CanvasViewpoint, PushTime);
+            m_state = State::Pushing;
+        } else if (Input::getButtonDown(Action::Back)) {
+            m_cameraSystem.setController(Seated, FocusTime);
+            m_state = State::Seated;
+        }
+        break;
+    case State::Pushing:
+        if (!m_cameraSystem.isMoving()) {
             app.setScreen(Hill);
-        } else {
-            m_cameraSystem.setController(Focus, FocusTransitionTime);
+            m_state = State::Away;
+        }
+        break;
+    case State::Away:
+        break;
+    }
+}
+
+bool RoomScreen::isMonitorClicked() const {
+    for (const GameEvent &event : m_interactionSystem.getEvents()) {
+        if (event.type == EventType::Click && event.source == MonitorName) {
+            return true;
         }
     }
-
-    if (Input::getButtonDown(Action::Back) && m_cameraSystem.getControllerName() == Focus) {
-        m_cameraSystem.setController(Seated, FocusTransitionTime);
-    }
+    return false;
 }

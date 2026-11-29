@@ -17,7 +17,7 @@ static std::string s_batchLighting;
 static CameraPose s_batchCamera;
 
 static std::string getFileName(const Screen &screen, int viewpoint) {
-    std::string name = viewpoint >= 0 ? screen.getScene().getViewpoints()[viewpoint].name : "free";
+    std::string name = viewpoint >= 0 ? screen.getCameraSystem().getViewpoints()[viewpoint].name : "free";
 
     const std::string &lighting = screen.getScene().getLightingName();
     if (!lighting.empty()) {
@@ -77,7 +77,7 @@ void update(Screen &screen) {
         return;
     }
 
-    const std::vector<Viewpoint> &viewpoints = screen.getScene().getViewpoints();
+    const std::vector<Viewpoint> &viewpoints = screen.getCameraSystem().getViewpoints();
     const std::vector<LightingState> &states = screen.getScene().getLightingStates();
     int viewpointCount = static_cast<int>(viewpoints.size());
     int state = s_batchStep / viewpointCount;
@@ -116,7 +116,7 @@ int getBatchStep() {
 
 int getBatchTotal(const Screen &screen) {
     int states = static_cast<int>(screen.getScene().getLightingStates().size());
-    int viewpoints = static_cast<int>(screen.getScene().getViewpoints().size());
+    int viewpoints = static_cast<int>(screen.getCameraSystem().getViewpoints().size());
     return (states > 0 ? states : 1) * viewpoints;
 }
 

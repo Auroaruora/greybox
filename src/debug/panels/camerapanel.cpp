@@ -50,7 +50,7 @@ static void drawControllers(Screen &screen) {
 }
 
 static void drawViewpoints(Screen &screen) {
-    const std::vector<Viewpoint> &viewpoints = screen.getScene().getViewpoints();
+    const std::vector<Viewpoint> &viewpoints = screen.getCameraSystem().getViewpoints();
     if (viewpoints.empty()) {
         return;
     }
@@ -81,7 +81,7 @@ void draw(DebugContext &context) {
 
 int getActiveViewpoint(const Screen &screen) {
     syncScene(screen);
-    if (s_selectedViewpoint < 0 || !isAtViewpoint(screen.getCameraSystem().getCamera(), screen.getScene().getViewpoints()[s_selectedViewpoint])) {
+    if (s_selectedViewpoint < 0 || !isAtViewpoint(screen.getCameraSystem().getCamera(), screen.getCameraSystem().getViewpoints()[s_selectedViewpoint])) {
         return -1;
     }
     return s_selectedViewpoint;

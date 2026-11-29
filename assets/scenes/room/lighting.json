@@ -13,7 +13,7 @@
       "ambient": [0.03, 0.033, 0.046],
       "sky": {"zenith": [0.005, 0.01, 0.035], "horizon": [0.02, 0.03, 0.08]},
       "lights": {
-        "Light_Monitor": {"intensity": 1.773121, "color": [0.8, 0.88, 1.0], "glow": {"strength": 1.0, "color": [0.62, 0.68, 0.8], "base": [0.0, 0.0, 0.0]}},
+        "Light_Monitor": {"intensity": 1.773121, "color": [0.8, 0.88, 1.0], "glow": {"strength": 1.0, "color": [1.0, 1.0, 1.0], "base": [0.0, 0.0, 0.0]}},
         "Light_Lamp": {"intensity": 0.253303, "color": [1.0, 0.76, 0.5], "glow": {"strength": 4.0, "color": [1.0, 0.8, 0.55]}},
         "Light_Window": {"intensity": 0.0, "color": [0.5, 0.6, 1.0]},
         "Light_Kitchen": {"intensity": 0.0, "color": [1.0, 0.82, 0.62], "glow": {"strength": 0.0, "color": [1.0, 0.82, 0.62]}},
@@ -26,7 +26,7 @@
       "ambient": [0.004, 0.006, 0.014],
       "sky": {"zenith": [0.002, 0.004, 0.015], "horizon": [0.008, 0.012, 0.04]},
       "lights": {
-        "Light_Monitor": {"intensity": 2.279727, "color": [0.55, 0.72, 1.0], "glow": {"strength": 1.0, "color": [0.45, 0.6, 0.85], "base": [0.0, 0.0, 0.0]}},
+        "Light_Monitor": {"intensity": 2.279727, "color": [0.55, 0.72, 1.0], "glow": {"strength": 1.0, "color": [1.0, 1.0, 1.0], "base": [0.0, 0.0, 0.0]}},
         "Light_Lamp": {"intensity": 0.0, "color": [1.0, 0.76, 0.5], "glow": {"strength": 0.0, "color": [1.0, 0.8, 0.55]}},
         "Light_Window": {"intensity": 0.0, "color": [0.5, 0.6, 1.0]},
         "Light_Kitchen": {"intensity": 0.0, "color": [1.0, 0.82, 0.62], "glow": {"strength": 0.0, "color": [1.0, 0.82, 0.62]}},
@@ -39,7 +39,7 @@
       "ambient": [0.1, 0.072, 0.055],
       "sky": {"zenith": [0.3, 0.4, 0.65], "horizon": [1.0, 0.7, 0.46]},
       "lights": {
-        "Light_Monitor": {"intensity": 0.379954, "color": [0.85, 0.9, 1.0], "glow": {"strength": 1.0, "color": [0.66, 0.7, 0.78], "base": [0.0, 0.0, 0.0]}},
+        "Light_Monitor": {"intensity": 0.379954, "color": [0.85, 0.9, 1.0], "glow": {"strength": 1.0, "color": [1.0, 1.0, 1.0], "base": [0.0, 0.0, 0.0]}},
         "Light_Lamp": {"intensity": 0.0, "color": [1.0, 0.76, 0.5], "glow": {"strength": 0.0, "color": [1.0, 0.8, 0.55]}},
         "Light_Window": {"intensity": 4.138029, "color": [1.0, 0.6, 0.34]},
         "Light_Kitchen": {"intensity": 0.0, "color": [1.0, 0.82, 0.62], "glow": {"strength": 0.0, "color": [1.0, 0.82, 0.62]}},
