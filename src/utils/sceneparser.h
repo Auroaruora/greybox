@@ -59,7 +59,9 @@ public:
     // @param renderData      On return, this will contain the metadata of the loaded scene.
     // @param lightingStates  On return, one entry per lighting state, the start state first.
     // @param viewpoints      On return, the scene's named camera poses.
+    // @param objectTransforms On return, each layout object's placement matrix by name.
     // @return                A boolean value indicating whether the parse was successful.
     static bool parse(const std::string &lookFile, const MaterialLookup &getMeshMaterial, RenderData &renderData,
-                      std::vector<LightingState> &lightingStates, std::vector<Viewpoint> &viewpoints);
+                      std::vector<LightingState> &lightingStates, std::vector<Viewpoint> &viewpoints,
+                      std::map<std::string, glm::mat4> &objectTransforms);
 };

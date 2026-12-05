@@ -16,13 +16,14 @@ HillScreen::HillScreen(const std::string &name, const std::string &sceneFile) : 
     m_postProfile.kuwahara = Kuwahara;
 }
 
-void HillScreen::enter() {
+void HillScreen::transit() {
     m_cameraSystem.playPath(m_isReturning ? TourBack : Tour);
     m_animator.playLighting(m_isReturning ? DayBack : Day);
     m_animator.playTransform(Breeze);
     m_animator.update(0.0f, m_scene);
     m_isReturning = !m_isReturning;
     m_isTouring = true;
+    fadeInSound();
 }
 
 void HillScreen::handleEvents(App &app) {
@@ -31,6 +32,7 @@ void HillScreen::handleEvents(App &app) {
     }
     if (!m_cameraSystem.isPlayingPath()) {
         m_isTouring = false;
+        fadeOutSound();
         app.setScreen(Room);
     }
 }

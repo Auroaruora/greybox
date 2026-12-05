@@ -11,14 +11,14 @@
 
 static const std::string DebugCamera = "debug";
 
-static std::string s_viewpointScene;
+static std::string s_viewpointScreen;
 static int s_selectedViewpoint = -1;
 
 static void syncScene(const Screen &screen) {
-    if (s_viewpointScene == screen.getSceneFile()) {
+    if (s_viewpointScreen == screen.getName()) {
         return;
     }
-    s_viewpointScene = screen.getSceneFile();
+    s_viewpointScreen = screen.getName();
     s_selectedViewpoint = -1;
 }
 

@@ -1,9 +1,12 @@
 #include "lightswitch.h"
 
+#include "audio/audio.h"
 #include "debug/debug.h"
 #include "screen/scene.h"
 
 static const std::string Icon = "lamp";
+static const std::string OnSound = "lampOn";
+static const std::string OffSound = "lampOff";
 
 LightSwitch::LightSwitch(const std::string &name, const std::string &light)
     : Interactable(name, Icon) {
@@ -19,5 +22,6 @@ void LightSwitch::interact(InteractionContext &context) {
 
     bool enabled = !context.scene.getLights()[index].enabled;
     context.scene.setLightEnabled(index, enabled);
+    Audio::play(enabled ? OnSound : OffSound);
     LOG_INFO(getName() << ": " << m_light << (enabled ? " on" : " off"));
 }

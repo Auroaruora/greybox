@@ -1,6 +1,7 @@
 #include "roomscreen.h"
 
 #include "app.h"
+#include "audio/audio.h"
 #include "camera/debugcontroller.h"
 #include "camera/seatedcontroller.h"
 #include "debug/debug.h"
@@ -23,6 +24,8 @@ static const std::string Sleep = "sleep";
 static const float FocusTime = 0.5f;
 static const float PushTime = 0.8f;
 static const float PullTime = 2.5f;
+static const std::string Morning = "morning";
+static const std::string Night = "night";
 
 RoomScreen::RoomScreen(const std::string &name, const std::string &sceneFile) : Screen(name, sceneFile) {
     m_cameraSystem.add(std::make_unique<SeatedController>());
@@ -37,19 +40,25 @@ RoomScreen::RoomScreen(const std::string &name, const std::string &sceneFile) : 
     m_interactionSystem.add(std::move(monitor));
 }
 
-void RoomScreen::enter() {
+void RoomScreen::initialize() {
+    Audio::setState(getName(), Night, 0.0f);
+}
+
+void RoomScreen::transit() {
     m_monitor->showImage(m_scene, m_isHillAtEnd ? EndImage : StartImage);
     m_cameraSystem.setViewpoint(CanvasViewpoint);
     m_cameraSystem.moveToViewpoint(FocusViewpoint, PullTime);
     m_animator.playLighting(m_isHillAtEnd ? Wake : Sleep);
     m_animator.update(0.0f, m_scene);
     m_state = State::Returning;
+    Audio::setState(getName(), m_isHillAtEnd ? Morning : Night, 0.0f);
+    fadeInSound();
 }
 
 void RoomScreen::handleEvents(App &app) {
     switch (m_state) {
     case State::Seated:
-        if (isMonitorClicked()) {
+        if (m_interactionSystem.isClicked(MonitorName)) {
             m_cameraSystem.moveToViewpoint(FocusViewpoint, FocusTime);
             m_state = State::Focusing;
         }
@@ -61,9 +70,10 @@ void RoomScreen::handleEvents(App &app) {
         }
         break;
     case State::Focused:
-        if (isMonitorClicked()) {
+        if (m_interactionSystem.isClicked(MonitorName)) {
             m_isHillAtEnd = !m_isHillAtEnd;
             m_cameraSystem.moveToViewpoint(CanvasViewpoint, PushTime);
+            fadeOutSound();
             m_state = State::Pushing;
         } else if (Input::getButtonDown(Action::Back)) {
             m_cameraSystem.moveToViewpoint(SeatedViewpoint, FocusTime);
@@ -85,13 +95,4 @@ void RoomScreen::handleEvents(App &app) {
     case State::Away:
         break;
     }
-}
-
-bool RoomScreen::isMonitorClicked() const {
-    for (const GameEvent &event : m_interactionSystem.getEvents()) {
-        if (event.type == EventType::Click && event.source == MonitorName) {
-            return true;
-        }
-    }
-    return false;
 }

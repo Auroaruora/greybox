@@ -27,6 +27,7 @@ private:
 
     void updateCoffee(Scene &scene);
     float getDuration() const;
+    const std::string &getSipSound() const;
 
     int m_coffee = -1;
     glm::mat4 m_coffeeFull = glm::mat4(1.0f);

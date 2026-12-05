@@ -63,7 +63,8 @@ bool Scene::load(const std::string &filepath, MeshCache &meshCache) {
     RenderData parsed;
     std::vector<LightingState> lightingStates;
     std::vector<Viewpoint> viewpoints;
-    if (!SceneParser::parse(filepath, getMaterial, parsed, lightingStates, viewpoints)) {
+    std::map<std::string, glm::mat4> objectTransforms;
+    if (!SceneParser::parse(filepath, getMaterial, parsed, lightingStates, viewpoints, objectTransforms)) {
         LOG_ERROR("failed to load " << filepath);
         return false;
     }
@@ -72,6 +73,7 @@ bool Scene::load(const std::string &filepath, MeshCache &meshCache) {
     m_filepath = filepath;
     m_lightingStates = std::move(lightingStates);
     m_viewpoints = std::move(viewpoints);
+    m_objectTransforms = std::move(objectTransforms);
     m_lightingName.clear();
     m_emissiveShapes.clear();
     for (int i = 0; i < static_cast<int>(m_data.shapes.size()); i++) {
@@ -265,4 +267,9 @@ const std::string &Scene::getLightingName() const {
 
 const std::vector<Viewpoint> &Scene::getViewpoints() const {
     return m_viewpoints;
+}
+
+const glm::mat4 *Scene::getObjectTransform(const std::string &name) const {
+    auto found = m_objectTransforms.find(name);
+    return found == m_objectTransforms.end() ? nullptr : &found->second;
 }

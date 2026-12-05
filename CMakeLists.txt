@@ -49,6 +49,13 @@ add_library(imgui STATIC
 target_include_directories(imgui PUBLIC external/imgui external/imgui/backends)
 target_include_directories(imgui PRIVATE external/glfw/include)
 
+add_library(miniaudio STATIC external/miniaudio/miniaudio.c)
+target_include_directories(miniaudio PUBLIC external/miniaudio)
+target_compile_definitions(miniaudio PUBLIC MA_NO_ENCODING MA_NO_GENERATION)
+if (UNIX AND NOT APPLE)
+    target_link_libraries(miniaudio PRIVATE m pthread dl)
+endif()
+
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/app.cpp
@@ -58,6 +65,9 @@ add_executable(${PROJECT_NAME}
 
     src/animation/animator.cpp
     src/animation/animator.h
+
+    src/audio/audio.cpp
+    src/audio/audio.h
 
     src/camera/camera.cpp
     src/camera/camera.h
@@ -87,6 +97,8 @@ add_executable(${PROJECT_NAME}
     src/debug/screenshot.cpp
     src/debug/screenshot.h
 
+    src/debug/panels/audiopanel.cpp
+    src/debug/panels/audiopanel.h
     src/debug/panels/camerapanel.cpp
     src/debug/panels/camerapanel.h
     src/debug/panels/infopanel.cpp
@@ -97,9 +109,6 @@ add_executable(${PROJECT_NAME}
     src/debug/panels/postprocessingpanel.h
     src/debug/panels/screenspanel.cpp
     src/debug/panels/screenspanel.h
-
-
-    src/event/gameevent.h
 
     src/gl/framebuffer.cpp
     src/gl/framebuffer.h
@@ -173,6 +182,9 @@ add_executable(${PROJECT_NAME}
     src/utils/animationdata.h
     src/utils/animationreader.cpp
     src/utils/animationreader.h
+    src/utils/audiodata.h
+    src/utils/audioreader.cpp
+    src/utils/audioreader.h
     src/utils/assetreader.cpp
     src/utils/assetreader.h
     src/utils/imageloader.cpp
@@ -212,6 +224,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     glm::glm
     glew
     imgui
+    miniaudio
 )
 
 if (APPLE)

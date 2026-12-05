@@ -474,6 +474,14 @@ std::vector<Viewpoint> buildViewpoints(const Input &input) {
     return result;
 }
 
+std::map<std::string, glm::mat4> buildObjectTransforms(const Input &input) {
+    std::map<std::string, glm::mat4> result;
+    for (const auto &[name, object] : input.objects) {
+        result[name] = glm::mat4(holderMatrix(input, name));
+    }
+    return result;
+}
+
 glm::mat4 getTransformMatrix(const SceneTransformation* t) {
     switch (t->type) {
     case TransformationType::TRANSFORMATION_TRANSLATE:
@@ -527,7 +535,8 @@ void traverse(SceneNode* node, glm::mat4 ctm, RenderData& renderData) {
 }
 
 bool SceneParser::parse(const std::string &lookFile, const MaterialLookup &getMeshMaterial, RenderData &renderData,
-                        std::vector<LightingState> &lightingStates, std::vector<Viewpoint> &viewpoints) {
+                        std::vector<LightingState> &lightingStates, std::vector<Viewpoint> &viewpoints,
+                        std::map<std::string, glm::mat4> &objectTransforms) {
     Input input;
     if (!SceneReader::load(lookFile, input.source) || !AssetReader::loadPalette(input.palette)) {
         return false;
@@ -540,6 +549,7 @@ bool SceneParser::parse(const std::string &lookFile, const MaterialLookup &getMe
         buildScene(input, parts, renderData);
         lightingStates = buildLighting(input, parts);
         viewpoints = buildViewpoints(input);
+        objectTransforms = buildObjectTransforms(input);
     } catch (const std::exception &error) {
         LOG_ERROR(lookFile << ": " << error.what());
         return false;
