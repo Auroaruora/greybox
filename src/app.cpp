@@ -1,4 +1,5 @@
 #include "app.h"
+#include "audio/audio.h"
 
 #include "debug/debug.h"
 #include "debug/debugui.h"
@@ -18,6 +19,7 @@ bool App::initialize() {
     m_sceneRenderer.initialize();
     m_spriteRenderer.initialize();
     m_cursor.initialize();
+    Audio::initialize();
 
     Input::initialize(m_window.getHandle());
     Bindings::setDefaults();
@@ -27,6 +29,7 @@ bool App::initialize() {
 
     addScreen(std::make_unique<RoomScreen>("room", "scenes/room/looks/retro.json"));
     addScreen(std::make_unique<HillScreen>("hill", "scenes/hill/looks/main.json"));
+    m_screens[m_current]->fadeInSound();
 
     return true;
 }
@@ -71,6 +74,7 @@ void App::shutdown() {
     if (debug::ToolsEnabled) {
         DebugUI::shutdown();
     }
+    Audio::shutdown();
     m_cursor.cleanup();
     m_spriteRenderer.cleanup();
     m_sceneRenderer.cleanup();
@@ -84,7 +88,7 @@ void App::setScreen(const std::string &name) {
         if (m_screens[i]->getName() == name) {
             m_current = i;
             m_screens[i]->getCameraSystem().setAspectRatio(m_window.getAspectRatio());
-            m_screens[i]->enter();
+            m_screens[i]->transit();
             return;
         }
     }

@@ -10,6 +10,7 @@ public:
     Monitor(const std::string &name, const std::vector<std::string> &imageFiles);
 
     void load(Scene &scene, MeshCache &meshCache, TextureCache &textureCache) override;
+    void interact(InteractionContext &context) override;
     void showImage(Scene &scene, int index) const;
 
 private:

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "event/gameevent.h"
 #include "interaction/interactable.h"
 
 #include <memory>
@@ -15,7 +14,7 @@ public:
     void update(Scene &scene, const Camera &camera, const std::optional<Ray> &pointer, float deltaTime);
 
     const std::string &getIcon() const;
-    const std::vector<GameEvent> &getEvents() const;
+    bool isClicked(const std::string &name) const;
 
 private:
     void updateActive(Scene &scene, const Camera &camera, float deltaTime);
@@ -24,5 +23,5 @@ private:
     std::vector<std::unique_ptr<Interactable>> m_items;
     std::vector<Interactable *> m_active;
     int m_hovered = -1;
-    std::vector<GameEvent> m_events;
+    const Interactable *m_clicked = nullptr;
 };

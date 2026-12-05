@@ -26,7 +26,7 @@ void InteractionSystem::load(Scene &scene, MeshCache &meshCache, TextureCache &t
 }
 
 void InteractionSystem::update(Scene &scene, const Camera &camera, const std::optional<Ray> &pointer, float deltaTime) {
-    m_events.clear();
+    m_clicked = nullptr;
     updateActive(scene, camera, deltaTime);
     if (pointer.has_value()) {
         pick(scene, camera, *pointer);
@@ -68,7 +68,7 @@ void InteractionSystem::pick(Scene &scene, const Camera &camera, const Ray &ray)
         Interactable *item = m_items[m_hovered].get();
         InteractionContext context{scene, camera};
         item->interact(context);
-        m_events.push_back(GameEvent{EventType::Click, item->getName()});
+        m_clicked = item;
         if (std::find(m_active.begin(), m_active.end(), item) == m_active.end()) {
             m_active.push_back(item);
         }
@@ -79,6 +79,6 @@ const std::string &InteractionSystem::getIcon() const {
     return m_hovered >= 0 ? m_items[m_hovered]->getIcon() : DefaultIcon;
 }
 
-const std::vector<GameEvent> &InteractionSystem::getEvents() const {
-    return m_events;
+bool InteractionSystem::isClicked(const std::string &name) const {
+    return m_clicked != nullptr && m_clicked->getName() == name;
 }

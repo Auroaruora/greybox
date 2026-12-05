@@ -8,7 +8,8 @@ class RoomScreen : public Screen {
 public:
     RoomScreen(const std::string &name, const std::string &sceneFile);
 
-    void enter() override;
+    void initialize() override;
+    void transit() override;
 
 protected:
     void handleEvents(App &app) override;
@@ -23,8 +24,6 @@ private:
         Away,
         Returning,
     };
-
-    bool isMonitorClicked() const;
 
     Monitor *m_monitor = nullptr;
     State m_state = State::Seated;

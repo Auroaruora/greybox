@@ -2,6 +2,7 @@
 
 #include "capture.h"
 #include "debugcontext.h"
+#include "debug/panels/audiopanel.h"
 #include "debug/panels/camerapanel.h"
 #include "debug/panels/infopanel.h"
 #include "debug/panels/lightingpanel.h"
@@ -93,6 +94,7 @@ void draw(DebugContext &context) {
     CameraPanel::draw(context);
     LightingPanel::draw(context);
     PostProcessingPanel::draw(context);
+    AudioPanel::draw(context);
     ImGui::End();
 }
 

@@ -19,12 +19,13 @@ public:
     virtual ~Screen() = default;
 
     bool load(MeshCache &meshCache, TextureCache &textureCache);
-    virtual void enter();
+    virtual void initialize();
+    virtual void transit();
     void update(App &app, float deltaTime, const glm::vec2 &cursorNdc, float aspectRatio);
     void render(SceneRenderer &sceneRenderer) const;
+    void fadeInSound();
 
     const std::string &getName() const;
-    const std::string &getSceneFile() const;
     Scene &getScene();
     const Scene &getScene() const;
     CameraSystem &getCameraSystem();
@@ -33,6 +34,7 @@ public:
 
 protected:
     virtual void handleEvents(App &app);
+    void fadeOutSound();
 
     Scene m_scene;
     Animator m_animator;

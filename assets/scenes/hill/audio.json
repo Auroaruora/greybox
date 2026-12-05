@@ -1,0 +1,6 @@
+{
+  "effects": {},
+  "loops": {
+    "hillTheme": {"file": "audio/music/hillTheme.mp3", "volume": 0.7}
+  }
+}

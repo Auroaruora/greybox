@@ -6,7 +6,7 @@ class HillScreen : public Screen {
 public:
     HillScreen(const std::string &name, const std::string &sceneFile);
 
-    void enter() override;
+    void transit() override;
 
 protected:
     void handleEvents(App &app) override;

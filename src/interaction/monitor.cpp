@@ -1,9 +1,11 @@
 #include "monitor.h"
 
+#include "audio/audio.h"
 #include "gl/texturecache.h"
 
 static const std::string Icon = "interact";
 static const std::string ScreenSuffix = "_screen";
+static const std::string ClickSound = "monitorClick";
 
 Monitor::Monitor(const std::string &name, const std::vector<std::string> &imageFiles) : Interactable(name, Icon) {
     m_imageFiles = imageFiles;
@@ -17,6 +19,10 @@ void Monitor::load(Scene &scene, MeshCache &meshCache, TextureCache &textureCach
         m_images.push_back(textureCache.getTexture(file));
     }
     showImage(scene, 0);
+}
+
+void Monitor::interact(InteractionContext &context) {
+    Audio::play(ClickSound);
 }
 
 void Monitor::showImage(Scene &scene, int index) const {

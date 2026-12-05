@@ -1,0 +1,18 @@
+{
+  "effects": {
+    "lampOn": {"file": "audio/room/lampOn.wav", "volume": 0.8},
+    "lampOff": {"file": "audio/room/lampOff.wav", "volume": 0.8},
+    "monitorClick": {"file": "audio/room/monitorClick.wav", "volume": 0.6},
+    "mugLift": {"file": "audio/room/mugLift.wav", "volume": 0.7},
+    "mugSip1": {"file": "audio/room/mugSip1.wav", "volume": 0.8},
+    "mugSip2": {"file": "audio/room/mugSip2.wav", "volume": 0.8},
+    "mugLastSip": {"file": "audio/room/mugLastSip.wav", "volume": 0.8},
+    "mugPutDown": {"file": "audio/room/mugPutDown.wav", "volume": 0.7},
+    "coffeePour": {"file": "audio/room/coffeePour.wav", "volume": 0.8}
+  },
+  "loops": {
+    "computerFan": {"file": "audio/room/computerFan.wav", "volume": 0.2, "attach": "pcTower", "position": [0.0, 0.25, 0.0], "near": 0.6, "far": 4.0},
+    "morningBirds": {"file": "audio/room/morningBirds.wav", "volume": 0.7, "state": "morning", "attach": "windowFrameNarrow", "position": [0.0, 0.6, 0.0], "near": 1.0, "far": 8.0},
+    "nightAmbience": {"file": "audio/room/nightAmbience.wav", "volume": 0.55, "state": "night", "attach": "windowFrameNarrow", "position": [0.0, 0.6, 0.0], "near": 1.0, "far": 8.0}
+  }
+}

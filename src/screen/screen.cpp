@@ -1,9 +1,14 @@
 #include "screen.h"
 
+#include "audio/audio.h"
 #include "utils/animationreader.h"
+#include "utils/audioreader.h"
 
 #include <filesystem>
 #include <optional>
+
+static const float SoundFade = 3.0f;
+
 
 Screen::Screen(const std::string &name, const std::string &sceneFile) {
     m_name = name;
@@ -13,7 +18,9 @@ Screen::Screen(const std::string &name, const std::string &sceneFile) {
 bool Screen::load(MeshCache &meshCache, TextureCache &textureCache) {
     std::filesystem::path folder = std::filesystem::path(m_sceneFile).parent_path().parent_path();
     AnimationData animations;
-    if (!m_scene.load(m_sceneFile, meshCache) || !AnimationReader::load((folder / "animations.json").string(), animations)) {
+    AudioData sounds;
+    if (!m_scene.load(m_sceneFile, meshCache) || !AnimationReader::load((folder / "animations.json").string(), animations) ||
+        !AudioReader::load((folder / "audio.json").string(), sounds)) {
         return false;
     }
     m_scene.loadMeshes(meshCache);
@@ -21,13 +28,26 @@ bool Screen::load(MeshCache &meshCache, TextureCache &textureCache) {
     m_cameraSystem.load(m_scene, animations.camera);
     m_interactionSystem.load(m_scene, meshCache, textureCache);
     m_animator.load(m_scene, meshCache, animations);
+    Audio::loadSound(m_name, sounds, m_scene);
+    initialize();
     return true;
 }
 
-void Screen::enter() {
+void Screen::initialize() {
+}
+
+void Screen::transit() {
 }
 
 void Screen::handleEvents(App &app) {
+}
+
+void Screen::fadeInSound() {
+    Audio::fadeSound(m_name, 1.0f, SoundFade);
+}
+
+void Screen::fadeOutSound() {
+    Audio::fadeSound(m_name, 0.0f, SoundFade);
 }
 
 void Screen::update(App &app, float deltaTime, const glm::vec2 &cursorNdc, float aspectRatio) {
@@ -41,6 +61,7 @@ void Screen::update(App &app, float deltaTime, const glm::vec2 &cursorNdc, float
         pointer = camera.getRayThrough(cursorNdc);
     }
     m_interactionSystem.update(m_scene, camera, pointer, deltaTime);
+    Audio::setListener(m_name, camera);
 
     handleEvents(app);
 }
@@ -54,9 +75,6 @@ const std::string &Screen::getName() const {
     return m_name;
 }
 
-const std::string &Screen::getSceneFile() const {
-    return m_sceneFile;
-}
 
 Scene &Screen::getScene() {
     return m_scene;

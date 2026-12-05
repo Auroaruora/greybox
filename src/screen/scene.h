@@ -2,6 +2,7 @@
 
 #include "utils/sceneparser.h"
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -29,6 +30,7 @@ public:
     const std::vector<LightingState> &getLightingStates() const;
     const std::string &getLightingName() const;
     const std::vector<Viewpoint> &getViewpoints() const;
+    const glm::mat4 *getObjectTransform(const std::string &name) const;
     std::string getSummary() const;
 
 private:
@@ -40,4 +42,5 @@ private:
     std::string m_lightingName;
     std::vector<int> m_emissiveShapes;
     std::vector<Viewpoint> m_viewpoints;
+    std::map<std::string, glm::mat4> m_objectTransforms;
 };
