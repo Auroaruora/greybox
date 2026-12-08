@@ -41,6 +41,10 @@ void SceneRenderer::initialize() {
     loadSky();
     m_shadowPass.initialize();
     m_postProcessor.initialize();
+    std::unique_ptr<FogPass> fog = std::make_unique<FogPass>();
+    m_fog = fog.get();
+    m_fog->setDepthTexture(&m_postProcessor.getSceneDepth());
+    m_postProcessor.addPass(std::move(fog));
     std::unique_ptr<KuwaharaPass> kuwahara = std::make_unique<KuwaharaPass>();
     m_kuwahara = kuwahara.get();
     m_postProcessor.addPass(std::move(kuwahara));
@@ -66,6 +70,10 @@ void SceneRenderer::usePostProfile(const PostProfile *profile) {
         return;
     }
     m_postProfile = profile;
+    m_fog->isEnabled = profile->fog.has_value();
+    if (profile->fog) {
+        m_fog->setSettings(*profile->fog);
+    }
     m_kuwahara->isEnabled = profile->kuwahara.has_value();
     if (profile->kuwahara) {
         m_kuwahara->setSettings(*profile->kuwahara);
@@ -90,6 +98,7 @@ void SceneRenderer::render(const Camera &camera, const RenderData &data) {
     m_postProcessor.begin();
     drawScene(camera, data);
     m_depthView->setClipPlanes(camera.getNear(), camera.getFar());
+    m_fog->setCamera(glm::inverse(camera.getProjectionMatrix() * camera.getViewMatrix()), camera.getPose().position);
     m_postProcessor.end(m_viewportSize);
 }
 

@@ -2,6 +2,7 @@
 
 #include "debug/debugcontext.h"
 #include "render/postprocess/depthviewpass.h"
+#include "render/postprocess/fogpass.h"
 #include "render/postprocess/kuwaharapass.h"
 #include "render/postprocess/shadowviewpass.h"
 #include "render/scenerenderer.h"
@@ -33,6 +34,20 @@ static void drawDepthView(DepthViewPass &depthView) {
     ImGui::SliderFloat("Range (m)", &settings.range, 0.5f, 100.0f, "%.1f");
     ImGui::Unindent();
     depthView.setSettings(settings);
+}
+
+static void drawFog(FogPass &fog) {
+    FogSettings settings = fog.getSettings();
+    ImGui::Indent();
+    ImGui::Combo("Mode", &settings.mode, "linear\0exponential\0exponential squared\0exponential with height\0");
+    ImGui::ColorEdit3("Color", &settings.color.x);
+    ImGui::SliderFloat("Density", &settings.density, 0.0f, 0.2f, "%.4f");
+    ImGui::SliderFloat("Start", &settings.start, 0.0f, 500.0f, "%.1f");
+    ImGui::SliderFloat("End", &settings.end, 0.0f, 1000.0f, "%.1f");
+    ImGui::SliderFloat("Falloff", &settings.falloff, 0.0f, 1.0f, "%.3f");
+    ImGui::SliderFloat("Base height", &settings.baseHeight, -50.0f, 50.0f, "%.1f");
+    ImGui::Unindent();
+    fog.setSettings(settings);
 }
 
 static void drawShadowView(ShadowViewPass &shadowView) {
@@ -74,6 +89,10 @@ void draw(DebugContext &context) {
         DepthViewPass *depthView = dynamic_cast<DepthViewPass *>(&pass);
         if (depthView != nullptr && pass.isEnabled) {
             drawDepthView(*depthView);
+        }
+        FogPass *fog = dynamic_cast<FogPass *>(&pass);
+        if (fog != nullptr && pass.isEnabled) {
+            drawFog(*fog);
         }
         ShadowViewPass *shadowView = dynamic_cast<ShadowViewPass *>(&pass);
         if (shadowView != nullptr && pass.isEnabled) {
