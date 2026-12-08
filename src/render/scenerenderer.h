@@ -19,6 +19,7 @@ public:
     void initialize();
     void setViewportSize(const glm::ivec2 &size);
     void usePostProfile(const PostProfile *profile);
+    void useShadowSettings(const ShadowSettings *settings);
     void render(const Camera &camera, const RenderData &data);
     void cleanup();
 
@@ -47,5 +48,6 @@ private:
     KuwaharaPass *m_kuwahara = nullptr;
     DepthViewPass *m_depthView = nullptr;
     const PostProfile *m_postProfile = nullptr;
+    const ShadowSettings *m_shadowSettings = nullptr;
     glm::ivec2 m_viewportSize = glm::ivec2(0);
 };

@@ -10,7 +10,7 @@
 struct ShadowSettings {
     bool isEnabled = false;
     int resolution = 1024;
-    float bias = 1.5f;
+    float normalOffset = 1.5f;
     int softness = 1;
 };
 

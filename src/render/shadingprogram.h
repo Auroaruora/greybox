@@ -66,7 +66,7 @@ private:
         GLint textureRepeat = -1;
         GLint emissiveMap = -1;
         GLint shadowMaps = -1;
-        GLint shadowBias = -1;
+        GLint shadowNormalOffset = -1;
         GLint shadowSoftness = -1;
         std::array<LightUniforms, MaxLights> lights;
         std::array<GLint, ShadowPass::MaxViews> lightSpaceMatrices;

@@ -68,6 +68,7 @@ void Screen::update(App &app, float deltaTime, const glm::vec2 &cursorNdc, float
 
 void Screen::render(SceneRenderer &sceneRenderer) const {
     sceneRenderer.usePostProfile(&m_postProfile);
+    sceneRenderer.useShadowSettings(&m_shadowSettings);
     sceneRenderer.render(m_cameraSystem.getCamera(), m_scene.getRenderData());
 }
 

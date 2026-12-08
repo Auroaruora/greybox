@@ -71,6 +71,14 @@ void SceneRenderer::usePostProfile(const PostProfile *profile) {
     }
 }
 
+void SceneRenderer::useShadowSettings(const ShadowSettings *settings) {
+    if (settings == m_shadowSettings) {
+        return;
+    }
+    m_shadowSettings = settings;
+    m_shadowPass.setSettings(*settings);
+}
+
 void SceneRenderer::render(const Camera &camera, const RenderData &data) {
     m_shadowPass.render(data);
     m_postProcessor.begin();

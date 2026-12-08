@@ -26,8 +26,10 @@ static const float PushTime = 0.8f;
 static const float PullTime = 2.5f;
 static const std::string Morning = "morning";
 static const std::string Night = "night";
+static const ShadowSettings Shadows = {true, 4096, 0.0f, 3};
 
 RoomScreen::RoomScreen(const std::string &name, const std::string &sceneFile) : Screen(name, sceneFile) {
+    m_shadowSettings = Shadows;
     m_cameraSystem.add(std::make_unique<SeatedController>());
     if (debug::ToolsEnabled) {
         m_cameraSystem.add(std::make_unique<DebugController>());

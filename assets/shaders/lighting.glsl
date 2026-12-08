@@ -69,7 +69,7 @@ uniform mat4 lightSpaceMatrices[MAX_SHADOW_VIEWS];
 uniform int shadowFirstView[MAX_LIGHTS];
 uniform vec2 shadowClip[MAX_LIGHTS];
 uniform float shadowTexel[MAX_LIGHTS];
-uniform float shadowBias;
+uniform float shadowNormalOffset;
 uniform int shadowSoftness;
 
 // A point light has six views: +x -x +y -y +z -z.
@@ -92,6 +92,24 @@ float shadowDistance(float depth, vec2 clip, bool isBox) {
     return clip.x * clip.y / (clip.y - depth * (clip.y - clip.x));
 }
 
+float shadowTexelLit(vec2 texelCenter, int view, float limit, vec2 clip, bool isBox) {
+    float stored = texture(shadowMaps, vec3(texelCenter, float(view))).r;
+    if (limit <= shadowDistance(stored, clip, isBox)) {
+        return 1.0;
+    }
+    return 0.0;
+}
+
+float shadowEdgeWeight(int index, int first, int last, float fraction) {
+    if (index == first) {
+        return 1.0 - fraction;
+    }
+    if (index == last) {
+        return fraction;
+    }
+    return 1.0;
+}
+
 // 1: the light reaches the point. 0: something is in the way.
 // N is the normal of the real surface, L points from the surface to the light.
 float shadowVisibility(int index, Light light, vec3 position, vec3 N, vec3 L) {
@@ -99,11 +117,19 @@ float shadowVisibility(int index, Light light, vec3 position, vec3 N, vec3 L) {
     if (view < 0) {
         return 1.0;
     }
+
+    bool isBox = light.type == LIGHT_DIRECTIONAL;
+    float lightDistance = isBox ? 1.0 : length(position - light.pos);
+    float texelSize = shadowTexel[index] * lightDistance;
+    float facing = clamp(dot(N, L), 0.0, 1.0);
+    float grazing = sqrt(1.0 - facing * facing);
+    vec3 shifted = position + N * shadowNormalOffset * texelSize * grazing;
+
     if (light.type == LIGHT_POINT) {
-        view += shadowFace(position - light.pos);
+        view += shadowFace(shifted - light.pos);
     }
 
-    vec4 seen = lightSpaceMatrices[view] * vec4(position, 1.0);
+    vec4 seen = lightSpaceMatrices[view] * vec4(shifted, 1.0);
     if (seen.w <= 0.0) {
         return 1.0;
     }
@@ -112,24 +138,25 @@ float shadowVisibility(int index, Light light, vec3 position, vec3 N, vec3 L) {
         return 1.0;
     }
 
-    bool isBox = light.type == LIGHT_DIRECTIONAL;
     vec2 clip = shadowClip[index];
     float current = shadowDistance(p.z, clip, isBox);
+    float bias = texelSize * (float(shadowSoftness) + 1.0);
 
-    // The bias in scene units: texels x the size of a texel x the slope of the surface x the reach of the filter.
-    float texelSize = isBox ? shadowTexel[index] : shadowTexel[index] * current;
-    float facing = max(dot(N, L), 0.001);
-    float slope = clamp(sqrt(max(1.0 - facing * facing, 0.0)) / facing, 1.0, 10.0);
-    float bias = shadowBias * texelSize * slope * (float(shadowSoftness) + 1.0);
+    float limit = current - bias;
+    vec2 mapSize = vec2(textureSize(shadowMaps, 0).xy);
+    vec2 texelPos = p.xy * mapSize - 0.5;
+    vec2 corner = floor(texelPos);
+    vec2 fraction = texelPos - corner;
+    int first = -shadowSoftness;
+    int last = shadowSoftness + 1;
 
-    vec2 texel = 1.0 / vec2(textureSize(shadowMaps, 0).xy);
     float lit = 0.0;
-    for (int x = -shadowSoftness; x <= shadowSoftness; x++) {
-        for (int y = -shadowSoftness; y <= shadowSoftness; y++) {
-            float stored = texture(shadowMaps, vec3(p.xy + vec2(x, y) * texel, float(view))).r;
-            if (current - bias <= shadowDistance(stored, clip, isBox)) {
-                lit += 1.0;
-            }
+    for (int x = first; x <= last; x++) {
+        float weightX = shadowEdgeWeight(x, first, last, fraction.x);
+        for (int y = first; y <= last; y++) {
+            float weightY = shadowEdgeWeight(y, first, last, fraction.y);
+            vec2 texelCenter = (corner + vec2(x, y) + 0.5) / mapSize;
+            lit += weightX * weightY * shadowTexelLit(texelCenter, view, limit, clip, isBox);
         }
     }
     float side = float(2 * shadowSoftness + 1);
