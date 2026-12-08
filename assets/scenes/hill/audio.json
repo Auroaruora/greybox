@@ -1,6 +1,19 @@
 {
   "effects": {},
   "loops": {
-    "hillTheme": {"file": "audio/music/hillTheme.mp3", "volume": 0.7}
+    "hillTheme": {"file": "audio/music/hillTheme.mp3", "volume": 0.7},
+    "windBed": {"file": "audio/hill/windBed.wav", "volume": 0.12},
+    "swingRustle": {"file": "audio/hill/swingRustle.wav", "volume": 0.25, "position": [-6.9, 13.8, 54.85], "near": 6.0, "far": 12.0},
+    "groundWind1": {"file": "audio/hill/groundWindA.wav", "volume": 0.4, "position": [-9, 12.58, 59.0], "near": 1.5, "far": 12.0},
+    "groundWind2": {"file": "audio/hill/groundWindB.wav", "volume": 0.4, "position": [-2, 11.76, 50.0], "near": 1.5, "far": 12.0},
+    "groundWind3": {"file": "audio/hill/groundWindC.wav", "volume": 0.4, "position": [0.5, 8.06, 40.0], "near": 1.5, "far": 12.0},
+    "groundWind4": {"file": "audio/hill/groundWindD.wav", "volume": 0.4, "position": [0.8, 6.86, 31.0], "near": 1.5, "far": 12.0},
+    "groundWind5": {"file": "audio/hill/groundWindA.wav", "volume": 0.4, "position": [2.5, 9.86, 23.0], "near": 1.5, "far": 12.0},
+    "groundWind6": {"file": "audio/hill/groundWindB.wav", "volume": 0.4, "position": [-1, 14.72, 16.0], "near": 1.5, "far": 12.0},
+    "groundWind7": {"file": "audio/hill/groundWindC.wav", "volume": 0.4, "position": [-2.5, 16.72, 10.0], "near": 1.5, "far": 12.0},
+    "groundWind8": {"file": "audio/hill/groundWindD.wav", "volume": 0.4, "position": [1.5, 16.59, 5.0], "near": 1.5, "far": 12.0},
+    "clothRustle": {"file": "audio/hill/clothRustle.wav", "volume": 0.45, "position": [3.44, 18.16, 6.4], "near": 1.5, "far": 18.0},
+    "windChime": {"file": "audio/hill/windChime.wav", "volume": 0.35, "position": [0.48, 17.98, -0.05], "near": 1.5, "far": 15.0},
+    "windmillTurn": {"file": "audio/hill/windmillTurn.wav", "volume": 0.6, "position": [2.97, 23.15, 0.41], "near": 5.0, "far": 60.0}
   }
 }

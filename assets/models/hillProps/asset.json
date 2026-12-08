@@ -1,0 +1,6 @@
+{
+  "parts": ["bench", "signpost", "lamp", "wall", "haystack", "swing", "yard", "chime", "mailbox", "wildflowers1", "wildflowers2", "wildflowers3", "wildflowers4", "wildflowers5", "wildflowers6", "wildflowers7", "wildflowers8", "wildflowers9"],
+  "shapes": ["a", "b"],
+  "colors": {"main": {"bench": "hillProps", "signpost": "hillProps", "lamp": "hillProps", "wall": "hillProps", "haystack": "hillProps", "swing": "hillProps", "yard": "hillProps", "chime": "hillProps", "mailbox": "hillProps", "wildflowers1": "hillProps", "wildflowers2": "hillProps", "wildflowers3": "hillProps", "wildflowers4": "hillProps", "wildflowers5": "hillProps", "wildflowers6": "hillProps", "wildflowers7": "hillProps", "wildflowers8": "hillProps", "wildflowers9": "hillProps"}},
+  "materials": {"hillProps": {"color": "textures/hillProps_color.png"}}
+}

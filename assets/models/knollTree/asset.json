@@ -1,6 +1,12 @@
 {
   "parts": ["tree"],
-  "shapes": ["a"],
-  "colors": {"main": {"tree": "knollTreeTree"}},
-  "materials": {"knollTreeTree": {"color": "textures/knollTreeTree_color.png"}}
+  "shapes": ["a", "b"],
+  "colors": {
+    "main": {"shapes": ["a"], "tree": "knollTreeTree"},
+    "painted": {"shapes": ["b"], "tree": "knollTreeTreeB"}
+  },
+  "materials": {
+    "knollTreeTree": {"color": "textures/knollTreeTree_color.png"},
+    "knollTreeTreeB": {"color": "textures/knollTreeTreeB_color.png"}
+  }
 }

@@ -17,3 +17,8 @@ Every file here is cut from a free download. Freesound files are CC0; Pixabay fi
 | `transition/enterHill.wav` | [Harp Glissando Up (Cunningar0807)](https://freesound.org/people/Cunningar0807/sounds/436128/) | CC0 |
 | `transition/leaveHill.wav` | [Harp Glissando Down (Cunningar0807)](https://freesound.org/people/Cunningar0807/sounds/436129/) | CC0 |
 | `music/hillTheme.mp3` | [The People's Land (ryoish)](https://pixabay.com/music/acoustic-group-the-peoplex27s-land-336886/) | Pixabay |
+| `hill/swingRustle.wav` | [Wind rustling leaves through tree Cardiff (gsparrysound)](https://freesound.org/people/gsparrysound/sounds/848978/), shaped to the 2.9 s swing | CC0 |
+| `hill/groundWindA.wav` – `D.wav`, `hill/windBed.wav` | [Wind in the grass (waweee)](https://freesound.org/people/waweee/sounds/517995/) | CC0 |
+| `hill/clothRustle.wav` | [Wind in the grass (waweee)](https://freesound.org/people/waweee/sounds/517995/) and [Fabric Flapping (IENBA)](https://freesound.org/people/IENBA/sounds/701647/), swelling with the cloth sway | CC0 |
+| `hill/windChime.wav` | [Wind chimes 1 (giddster)](https://freesound.org/people/giddster/sounds/437337/) | CC0 |
+| `hill/windmillTurn.wav` | [Wind in the grass (waweee)](https://freesound.org/people/waweee/sounds/517995/), [Fabric Flapping (IENBA)](https://freesound.org/people/IENBA/sounds/701647/) and [Wood Creak Single V3 (Rudmer_Rotteveel)](https://freesound.org/people/Rudmer_Rotteveel/sounds/502511/), wind swelling on each sail pass of the 11.6 s turn | CC0 |

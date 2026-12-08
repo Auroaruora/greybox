@@ -1,8 +1,8 @@
 {
   "parts": ["houses"],
-  "shapes": ["a", "b"],
+  "shapes": ["a", "b", "c"],
   "colors": {
-    "main": {"shapes": ["a"], "houses": "distantVillageHouses"},
+    "main": {"shapes": ["a", "c"], "houses": "distantVillageHouses"},
     "painted": {"shapes": ["b"], "houses": "distantVillageHousesB"},
     "paintedRed": {"shapes": ["b"], "houses": "distantVillageHousesRed"}
   },

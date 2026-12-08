@@ -1,6 +1,13 @@
 {
   "parts": ["line", "clothes"],
-  "shapes": ["a"],
-  "colors": {"main": {"line": "clotheslineLine", "clothes": "clotheslineLine"}},
-  "materials": {"clotheslineLine": {"color": "textures/clotheslineLine_color.png"}}
+  "shapes": ["a", "b"],
+  "colors": {
+    "main": {"shapes": ["a"], "line": "clotheslineLine", "clothes": "clotheslineLine"},
+    "painted": {"shapes": ["b"], "line": "clotheslineLineB", "clothes": "clotheslineClothesB"}
+  },
+  "materials": {
+    "clotheslineLine": {"color": "textures/clotheslineLine_color.png"},
+    "clotheslineLineB": {"color": "textures/clotheslineLineB_color.png"},
+    "clotheslineClothesB": {"color": "textures/clotheslineClothesB_color.png"}
+  }
 }

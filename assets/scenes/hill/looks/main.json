@@ -1,22 +1,21 @@
 {
   "objects": {
-    "hillKnoll01": {"shape": "a", "color": "main"},
+    "hillKnoll01": {"shape": "a", "color": "blended"},
     "meadow01": {"shape": "a", "color": "main"},
-    "hillPath01": {"shape": "a", "color": "main"},
-    "rocks01": {"shape": "a", "color": "main"},
+    "hillPath01": {"shape": "c", "color": "mossy"},
     "groves01": {"shape": "a", "color": "main"},
     "bushes01": {"shape": "a", "color": "main"},
-    "flowers01": {"shape": "a", "color": "main"},
     "oakTree01": {"shape": "a", "color": "main"},
-    "knollTree01": {"shape": "a", "color": "main"},
-    "cottage01": {"shape": "a", "color": "main"},
-    "windmill01": {"shape": "a", "color": "main"},
-    "distantVillage01": {"shape": "a", "color": "main"},
-    "fence01": {"shape": "a", "color": "main"},
+    "knollTree01": {"shape": "b", "color": "painted"},
+    "cottage01": {"shape": "c", "color": "storybook"},
+    "windmill01": {"shape": "c", "color": "storybook"},
+    "distantVillage01": {"shape": "c", "color": "main"},
+    "fence01": {"shape": "b", "color": "painted"},
+    "hillProps01": {"shape": "b", "color": "main"},
     "gatePosts01": {"shape": "a", "color": "main"},
     "jetty01": {"shape": "a", "color": "main"},
     "cart01": {"shape": "a", "color": "main"},
-    "clothesline01": {"shape": "a", "color": "main"},
+    "clothesline01": {"shape": "b", "color": "painted"},
     "clouds01": {"shape": "a", "color": "main"}
   }
 }

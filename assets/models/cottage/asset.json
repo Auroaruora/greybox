@@ -1,10 +1,11 @@
 {
-  "parts": ["walls", "roof", "door", "windows", "plants"],
-  "shapes": ["a", "b"],
+  "parts": ["walls", "roof", "door", "windows", "plants", "chime"],
+  "shapes": ["a", "b", "c"],
   "colors": {
     "main": {"shapes": ["a"], "walls": "cottageWalls", "roof": "cottageRoof", "door": "cottageDoor", "windows": "cottageWindows"},
     "painted": {"shapes": ["b"], "walls": "cottageWallsB", "roof": "cottageRoofB", "door": "cottageDoorB", "windows": "cottageWindowsB", "plants": "cottagePlantsB"},
-    "paintedRed": {"shapes": ["b"], "walls": "cottageWallsB", "roof": "cottageRoofRed", "door": "cottageDoorB", "windows": "cottageWindowsB", "plants": "cottagePlantsB"}
+    "paintedRed": {"shapes": ["b"], "walls": "cottageWallsB", "roof": "cottageRoofRed", "door": "cottageDoorB", "windows": "cottageWindowsB", "plants": "cottagePlantsB"},
+    "storybook": {"shapes": ["c"], "*": "cottageC"}
   },
   "materials": {
     "cottageWalls": {"color": "textures/cottageWalls_color.png"},
@@ -16,6 +17,7 @@
     "cottageDoorB": {"color": "textures/cottageDoorB_color.png"},
     "cottageWindowsB": {"color": "textures/cottageWindowsB_color.png"},
     "cottagePlantsB": {"color": "textures/cottagePlantsB_color.png"},
-    "cottageRoofRed": {"color": "textures/cottageRoofRed_color.png"}
+    "cottageRoofRed": {"color": "textures/cottageRoofRed_color.png"},
+    "cottageC": {"color": "textures/cottageC_color.png"}
   }
 }
