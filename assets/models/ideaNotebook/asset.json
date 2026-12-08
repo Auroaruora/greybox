@@ -6,5 +6,6 @@
     "coolGrey": {"band": "yellowLight5", "cover": "coolGrey", "pages": "greyLight3"},
     "blue": {"band": "yellowLight4", "cover": "blue", "pages": "white"},
     "green": {"band": "olive2", "cover": "green", "pages": "warmGreyLight3"}
-  }
+  },
+  "materials": {"green": {"normal": "textures/green_normal.png"}}
 }

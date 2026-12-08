@@ -7,5 +7,5 @@
     "warmGreyLight": {"shapes": ["c"], "body": "warmGreyLight", "keys": "keys"},
     "warmGreyLight4": {"shapes": ["b"], "body": "warmGreyLight4", "keys": "keys"}
   },
-  "materials": {"keys": {"color": "textures/keys_color.png"}}
+  "materials": {"keys": {"color": "textures/keys_color.png", "normal": "textures/keys_normal.png"}}
 }

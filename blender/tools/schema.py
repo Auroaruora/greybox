@@ -16,7 +16,7 @@ ASSET = {
     "parts": NAMES,
     "shapes": NAMES,
     "colors": Map(Map(Either(str, NAMES), shapes=NAMES)),
-    "materials?": Map({"color": str, "normal?": str}),
+    "materials?": Map({"color?": str, "normal?": str}),
 }
 
 PALETTE = Map({"color": str, "linear": VEC3, "emission?": VEC3})
