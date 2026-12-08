@@ -5,6 +5,7 @@
 static const std::string VertexPath = "shaders/mesh.vert";
 static const int TextureMapUnit = 0;
 static const int EmissiveMapUnit = 1;
+static const int ShadowMapUnit = 3;
 static const unsigned char PlaceholderPixel[4] = {255, 255, 255, 255};
 
 ShadingProgram::ShadingProgram(const std::string &fragmentPath) {
@@ -45,9 +46,13 @@ void ShadingProgram::loadSharedUniforms() {
     m_uniforms.textureBlend = m_shader.getLocation("textureBlend");
     m_uniforms.textureRepeat = m_shader.getLocation("textureRepeat");
     m_uniforms.emissiveMap = m_shader.getLocation("emissiveMap");
+    m_uniforms.shadowMaps = m_shader.getLocation("shadowMaps");
+    m_uniforms.shadowBias = m_shader.getLocation("shadowBias");
+    m_uniforms.shadowSoftness = m_shader.getLocation("shadowSoftness");
     m_shader.bind();
     m_shader.setInt(m_uniforms.textureMap, TextureMapUnit);
     m_shader.setInt(m_uniforms.emissiveMap, EmissiveMapUnit);
+    m_shader.setInt(m_uniforms.shadowMaps, ShadowMapUnit);
     m_shader.unbind();
 
     for (int i = 0; i < MaxLights; i++) {
@@ -60,6 +65,14 @@ void ShadingProgram::loadSharedUniforms() {
         light.function = m_shader.getLocation(prefix + "function");
         light.angle = m_shader.getLocation(prefix + "angle");
         light.penumbra = m_shader.getLocation(prefix + "penumbra");
+
+        std::string element = "[" + std::to_string(i) + "]";
+        light.shadowFirstView = m_shader.getLocation("shadowFirstView" + element);
+        light.shadowClip = m_shader.getLocation("shadowClip" + element);
+        light.shadowTexel = m_shader.getLocation("shadowTexel" + element);
+    }
+    for (int i = 0; i < ShadowPass::MaxViews; i++) {
+        m_uniforms.lightSpaceMatrices[i] = m_shader.getLocation("lightSpaceMatrices[" + std::to_string(i) + "]");
     }
 }
 
@@ -68,6 +81,27 @@ void ShadingProgram::setFrame(const Camera &camera, const RenderData &data) {
     setSceneData(data);
     setLights(data.lights);
     m_boundTextures.fill(nullptr);
+}
+
+void ShadingProgram::setShadows(const ShadowPass &shadows) {
+    static_assert(ShadowPass::MaxLights == MaxLights, "the shadow pass and the shading programs count lights the same way");
+
+    const ShadowSettings &settings = shadows.getSettings();
+    m_shader.setFloat(m_uniforms.shadowBias, settings.bias);
+    m_shader.setInt(m_uniforms.shadowSoftness, settings.softness);
+
+    const std::vector<ShadowView> &views = shadows.getViews();
+    for (size_t i = 0; i < views.size(); i++) {
+        m_shader.setMat4(m_uniforms.lightSpaceMatrices[i], views[i].matrix);
+    }
+    for (int i = 0; i < MaxLights; i++) {
+        const ShadowLight &light = shadows.getLight(i);
+        const LightUniforms &uniforms = m_uniforms.lights[i];
+        m_shader.setInt(uniforms.shadowFirstView, light.firstView);
+        m_shader.setVec2(uniforms.shadowClip, light.clip);
+        m_shader.setFloat(uniforms.shadowTexel, light.texel);
+    }
+    shadows.getMap().bindTexture(ShadowMapUnit);
 }
 
 void ShadingProgram::setShape(const RenderShapeData &shape) {

@@ -36,7 +36,7 @@ void main() {
     for (int i = 0; i < lightCount; i++) {
         Light light = lights[i];
         vec3 L = directionToLight(light, worldPos);
-        float lit = smoothstep(0.0, 0.1, dot(N, L));
+        float lit = smoothstep(0.0, 0.1, dot(N, L)) * shadowVisibility(i, light, worldPos, N, L);
         color += diffuse * intensityAt(light, L, worldPos) * mix(shadeColor, vec3(1.0), lit);
     }
 

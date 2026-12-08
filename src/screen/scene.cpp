@@ -96,6 +96,7 @@ void Scene::loadMeshes(MeshCache &meshCache) {
     for (RenderShapeData &shape : m_data.shapes) {
         if (shape.primitive.type == PrimitiveType::PRIMITIVE_MESH) {
             shape.mesh = &meshCache.getMesh(shape.primitive.meshfile);
+            shape.bounds = &meshCache.getAABB(shape.primitive.meshfile);
         }
     }
 }

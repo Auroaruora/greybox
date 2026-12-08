@@ -6,6 +6,7 @@
 #include "render/postprocess/postprocessor.h"
 #include "render/postprocess/postprofile.h"
 #include "render/shadingprogram.h"
+#include "render/shadowpass.h"
 #include "gl/quad.h"
 #include "gl/shaderprogram.h"
 #include "utils/sceneparser.h"
@@ -22,6 +23,7 @@ public:
     void cleanup();
 
     PostProcessor &getPostProcessor();
+    ShadowPass &getShadowPass();
 
 private:
     struct SkyUniforms {
@@ -41,6 +43,7 @@ private:
     Quad m_skyQuad;
     SkyUniforms m_skyUniforms;
     PostProcessor m_postProcessor;
+    ShadowPass m_shadowPass;
     KuwaharaPass *m_kuwahara = nullptr;
     DepthViewPass *m_depthView = nullptr;
     const PostProfile *m_postProfile = nullptr;

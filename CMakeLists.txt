@@ -107,6 +107,8 @@ add_executable(${PROJECT_NAME}
     src/debug/panels/lightingpanel.h
     src/debug/panels/postprocessingpanel.cpp
     src/debug/panels/postprocessingpanel.h
+    src/debug/panels/renderingpanel.cpp
+    src/debug/panels/renderingpanel.h
     src/debug/panels/screenspanel.cpp
     src/debug/panels/screenspanel.h
 
@@ -120,6 +122,8 @@ add_executable(${PROJECT_NAME}
     src/gl/quad.h
     src/gl/shaderprogram.cpp
     src/gl/shaderprogram.h
+    src/gl/shadowmap.cpp
+    src/gl/shadowmap.h
     src/gl/texture2d.cpp
     src/gl/texture2d.h
     src/gl/texture3d.cpp
@@ -160,12 +164,18 @@ add_executable(${PROJECT_NAME}
     src/render/postprocess/postprocessor.cpp
     src/render/postprocess/postprofile.h
     src/render/postprocess/postprocessor.h
+    src/render/postprocess/shadowviewpass.cpp
+    src/render/postprocess/shadowviewpass.h
     src/render/phongprogram.cpp
     src/render/phongprogram.h
     src/render/scenerenderer.cpp
     src/render/scenerenderer.h
     src/render/shadingprogram.cpp
     src/render/shadingprogram.h
+    src/render/shadowpass.cpp
+    src/render/shadowpass.h
+    src/render/shadowviews.cpp
+    src/render/shadowviews.h
     src/render/spriterenderer.cpp
     src/render/spriterenderer.h
     src/render/toonprogram.cpp

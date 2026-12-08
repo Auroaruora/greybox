@@ -61,3 +61,77 @@ vec3 intensityAt(Light light, vec3 L, vec3 position) {
     }
     return vec3(0.0);
 }
+
+const int MAX_SHADOW_VIEWS = 16;
+
+uniform sampler2DArray shadowMaps;
+uniform mat4 lightSpaceMatrices[MAX_SHADOW_VIEWS];
+uniform int shadowFirstView[MAX_LIGHTS];
+uniform vec2 shadowClip[MAX_LIGHTS];
+uniform float shadowTexel[MAX_LIGHTS];
+uniform float shadowBias;
+uniform int shadowSoftness;
+
+// A point light has six views: +x -x +y -y +z -z.
+int shadowFace(vec3 fromLight) {
+    vec3 a = abs(fromLight);
+    if (a.x >= a.y && a.x >= a.z) {
+        return fromLight.x > 0.0 ? 0 : 1;
+    }
+    if (a.y >= a.z) {
+        return fromLight.y > 0.0 ? 2 : 3;
+    }
+    return fromLight.z > 0.0 ? 4 : 5;
+}
+
+// A stored depth (0 to 1) as a distance in front of the light.
+float shadowDistance(float depth, vec2 clip, bool isBox) {
+    if (isBox) {
+        return mix(clip.x, clip.y, depth);
+    }
+    return clip.x * clip.y / (clip.y - depth * (clip.y - clip.x));
+}
+
+// 1: the light reaches the point. 0: something is in the way.
+// N is the normal of the real surface, L points from the surface to the light.
+float shadowVisibility(int index, Light light, vec3 position, vec3 N, vec3 L) {
+    int view = shadowFirstView[index];
+    if (view < 0) {
+        return 1.0;
+    }
+    if (light.type == LIGHT_POINT) {
+        view += shadowFace(position - light.pos);
+    }
+
+    vec4 seen = lightSpaceMatrices[view] * vec4(position, 1.0);
+    if (seen.w <= 0.0) {
+        return 1.0;
+    }
+    vec3 p = seen.xyz / seen.w * 0.5 + 0.5;
+    if (p.z > 1.0) {
+        return 1.0;
+    }
+
+    bool isBox = light.type == LIGHT_DIRECTIONAL;
+    vec2 clip = shadowClip[index];
+    float current = shadowDistance(p.z, clip, isBox);
+
+    // The bias in scene units: texels x the size of a texel x the slope of the surface x the reach of the filter.
+    float texelSize = isBox ? shadowTexel[index] : shadowTexel[index] * current;
+    float facing = max(dot(N, L), 0.001);
+    float slope = clamp(sqrt(max(1.0 - facing * facing, 0.0)) / facing, 1.0, 10.0);
+    float bias = shadowBias * texelSize * slope * (float(shadowSoftness) + 1.0);
+
+    vec2 texel = 1.0 / vec2(textureSize(shadowMaps, 0).xy);
+    float lit = 0.0;
+    for (int x = -shadowSoftness; x <= shadowSoftness; x++) {
+        for (int y = -shadowSoftness; y <= shadowSoftness; y++) {
+            float stored = texture(shadowMaps, vec3(p.xy + vec2(x, y) * texel, float(view))).r;
+            if (current - bias <= shadowDistance(stored, clip, isBox)) {
+                lit += 1.0;
+            }
+        }
+    }
+    float side = float(2 * shadowSoftness + 1);
+    return lit / (side * side);
+}

@@ -111,6 +111,7 @@ static LightSource readLight(const std::string &name, const json &data) {
     light.direction = readOptionalVec3(data, "direction");
     light.angle = data.value("angle", 0.0);
     light.penumbra = data.value("penumbra", 0.0);
+    light.shadow = data.value("shadow", true);
     return light;
 }
 

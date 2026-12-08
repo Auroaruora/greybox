@@ -63,7 +63,7 @@ void main() {
     for (int i = 0; i < lightCount; i++) {
         Light light = lights[i];
         vec3 L = directionToLight(light, worldPos);
-        vec3 intensity = intensityAt(light, L, worldPos);
+        vec3 intensity = intensityAt(light, L, worldPos) * shadowVisibility(i, light, worldPos, N, L);
 
         color += intensity * (diffuseTerm(N, L, diffuse) + specularTerm(N, L, E));
     }

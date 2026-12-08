@@ -3,6 +3,7 @@
 #include "debug/debugcontext.h"
 #include "render/postprocess/depthviewpass.h"
 #include "render/postprocess/kuwaharapass.h"
+#include "render/postprocess/shadowviewpass.h"
 #include "render/scenerenderer.h"
 
 #include <imgui.h>
@@ -32,6 +33,14 @@ static void drawDepthView(DepthViewPass &depthView) {
     ImGui::SliderFloat("Range (m)", &settings.range, 0.5f, 100.0f, "%.1f");
     ImGui::Unindent();
     depthView.setSettings(settings);
+}
+
+static void drawShadowView(ShadowViewPass &shadowView) {
+    int layer = shadowView.getLayer();
+    ImGui::Indent();
+    ImGui::SliderInt("Layer", &layer, 0, ShadowPass::MaxViews - 1);
+    ImGui::Unindent();
+    shadowView.setLayer(layer);
 }
 
 void draw(DebugContext &context) {
@@ -65,6 +74,10 @@ void draw(DebugContext &context) {
         DepthViewPass *depthView = dynamic_cast<DepthViewPass *>(&pass);
         if (depthView != nullptr && pass.isEnabled) {
             drawDepthView(*depthView);
+        }
+        ShadowViewPass *shadowView = dynamic_cast<ShadowViewPass *>(&pass);
+        if (shadowView != nullptr && pass.isEnabled) {
+            drawShadowView(*shadowView);
         }
         ImGui::PopID();
     }

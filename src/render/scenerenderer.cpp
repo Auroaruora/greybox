@@ -4,6 +4,7 @@
 #include "render/phongprogram.h"
 #include "render/toonprogram.h"
 #include "render/postprocess/gradepass.h"
+#include "render/postprocess/shadowviewpass.h"
 #include "utils/shaderloader.h"
 
 #include <string>
@@ -32,6 +33,7 @@ void SceneRenderer::initialize() {
     }
 
     loadSky();
+    m_shadowPass.initialize();
     m_postProcessor.initialize();
     std::unique_ptr<KuwaharaPass> kuwahara = std::make_unique<KuwaharaPass>();
     m_kuwahara = kuwahara.get();
@@ -43,6 +45,9 @@ void SceneRenderer::initialize() {
     m_depthView = depthView.get();
     m_depthView->setDepthTexture(&m_postProcessor.getSceneDepth());
     m_postProcessor.addPass(std::move(depthView));
+    std::unique_ptr<ShadowViewPass> shadowView = std::make_unique<ShadowViewPass>();
+    shadowView->setShadowPass(&m_shadowPass);
+    m_postProcessor.addPass(std::move(shadowView));
 }
 
 void SceneRenderer::setViewportSize(const glm::ivec2 &size) {
@@ -67,6 +72,7 @@ void SceneRenderer::usePostProfile(const PostProfile *profile) {
 }
 
 void SceneRenderer::render(const Camera &camera, const RenderData &data) {
+    m_shadowPass.render(data);
     m_postProcessor.begin();
     drawScene(camera, data);
     m_depthView->setClipPlanes(camera.getNear(), camera.getFar());
@@ -112,6 +118,7 @@ void SceneRenderer::drawScene(const Camera &camera, const RenderData &data) {
 
     program->bind();
     program->setFrame(camera, data);
+    program->setShadows(m_shadowPass);
     for (const RenderShapeData &shape : data.shapes) {
         if (shape.mesh == nullptr || !shape.visible) {
             continue;
@@ -129,6 +136,7 @@ ShadingProgram *SceneRenderer::getProgram(ShadingModel shading) {
 
 void SceneRenderer::cleanup() {
     m_postProcessor.cleanup();
+    m_shadowPass.cleanup();
     m_skyQuad.cleanup();
     m_skyShader.cleanup();
     for (auto &[shading, program] : m_programs) {
@@ -138,4 +146,8 @@ void SceneRenderer::cleanup() {
 
 PostProcessor &SceneRenderer::getPostProcessor() {
     return m_postProcessor;
+}
+
+ShadowPass &SceneRenderer::getShadowPass() {
+    return m_shadowPass;
 }
