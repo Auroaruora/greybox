@@ -1,6 +1,7 @@
 #include "postprocessingpanel.h"
 
 #include "debug/debugcontext.h"
+#include "render/postprocess/depthviewpass.h"
 #include "render/postprocess/kuwaharapass.h"
 #include "render/scenerenderer.h"
 
@@ -22,6 +23,15 @@ static void drawKuwahara(KuwaharaPass &kuwahara) {
     ImGui::SliderInt("Scale", &settings.scale, 1, 4);
     ImGui::Unindent();
     kuwahara.setSettings(settings);
+}
+
+static void drawDepthView(DepthViewPass &depthView) {
+    DepthViewSettings settings = depthView.getSettings();
+    ImGui::Indent();
+    ImGui::Combo("Mode", &settings.mode, "raw depth\0depth in meters\0");
+    ImGui::SliderFloat("Range (m)", &settings.range, 0.5f, 100.0f, "%.1f");
+    ImGui::Unindent();
+    depthView.setSettings(settings);
 }
 
 void draw(DebugContext &context) {
@@ -51,6 +61,10 @@ void draw(DebugContext &context) {
         KuwaharaPass *kuwahara = dynamic_cast<KuwaharaPass *>(&pass);
         if (kuwahara != nullptr && pass.isEnabled) {
             drawKuwahara(*kuwahara);
+        }
+        DepthViewPass *depthView = dynamic_cast<DepthViewPass *>(&pass);
+        if (depthView != nullptr && pass.isEnabled) {
+            drawDepthView(*depthView);
         }
         ImGui::PopID();
     }

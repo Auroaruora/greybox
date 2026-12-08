@@ -21,10 +21,11 @@ void PostProcessor::movePass(int from, int to) {
 }
 
 void PostProcessor::setSize(int width, int height) {
-    if (width == m_buffers[0].getWidth() && height == m_buffers[0].getHeight()) {
+    if (width == m_sceneBuffer.getWidth() && height == m_sceneBuffer.getHeight()) {
         return;
     }
-    m_buffers[0].create(width, height, TextureFormat::Rgba8, true);
+    m_sceneBuffer.create(width, height, DepthMode::Texture);
+    m_buffers[0].create(width, height);
     m_buffers[1].create(width, height);
     for (std::unique_ptr<Pass> &pass : m_passes) {
         pass->setSize(width, height);
@@ -32,7 +33,7 @@ void PostProcessor::setSize(int width, int height) {
 }
 
 void PostProcessor::begin() const {
-    m_buffers[0].bind();
+    m_sceneBuffer.bind();
 }
 
 void PostProcessor::end(const glm::ivec2 &screenSize) const {
@@ -40,19 +41,21 @@ void PostProcessor::end(const glm::ivec2 &screenSize) const {
     glDisable(GL_CULL_FACE);
     glDisable(GL_BLEND);
 
-    int source = 0;
+    const Framebuffer *source = &m_sceneBuffer;
+    int next = 0;
     for (const std::unique_ptr<Pass> &pass : m_passes) {
         if (!pass->isEnabled || !pass->shader.isValid()) {
             continue;
         }
-        int target = 1 - source;
-        pass->render(m_buffers[source].getTexture(), m_buffers[target], m_fullscreenQuad);
-        source = target;
+        const Framebuffer &target = m_buffers[next];
+        pass->render(source->getTexture(), target, m_fullscreenQuad);
+        source = &target;
+        next = 1 - next;
     }
 
-    m_buffers[source].unbind();
+    source->unbind();
     glViewport(0, 0, screenSize.x, screenSize.y);
-    paintTexture(m_buffers[source].getTexture(), m_copyShader);
+    paintTexture(source->getTexture(), m_copyShader);
 }
 
 void PostProcessor::paintTexture(const Texture2D &texture, const ShaderProgram &shader) const {
@@ -71,6 +74,7 @@ void PostProcessor::cleanup() {
 
     m_copyShader.cleanup();
     m_fullscreenQuad.cleanup();
+    m_sceneBuffer.cleanup();
     for (Framebuffer &buffer : m_buffers) {
         buffer.cleanup();
     }
@@ -78,4 +82,8 @@ void PostProcessor::cleanup() {
 
 const std::vector<std::unique_ptr<Pass>> &PostProcessor::getPasses() const {
     return m_passes;
+}
+
+const Texture2D &PostProcessor::getSceneDepth() const {
+    return m_sceneBuffer.getDepthTexture();
 }

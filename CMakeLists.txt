@@ -149,6 +149,8 @@ add_executable(${PROJECT_NAME}
     src/interaction/mug.h
     src/interaction/ray.h
 
+    src/render/postprocess/depthviewpass.cpp
+    src/render/postprocess/depthviewpass.h
     src/render/postprocess/gradepass.cpp
     src/render/postprocess/gradepass.h
     src/render/postprocess/kuwaharapass.cpp

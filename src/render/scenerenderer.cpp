@@ -39,6 +39,10 @@ void SceneRenderer::initialize() {
     for (const std::string &lut : LutNames) {
         m_postProcessor.addPass(std::make_unique<GradePass>(lut, "luts/" + lut + ".cube"));
     }
+    std::unique_ptr<DepthViewPass> depthView = std::make_unique<DepthViewPass>();
+    m_depthView = depthView.get();
+    m_depthView->setDepthTexture(&m_postProcessor.getSceneDepth());
+    m_postProcessor.addPass(std::move(depthView));
 }
 
 void SceneRenderer::setViewportSize(const glm::ivec2 &size) {
@@ -65,6 +69,7 @@ void SceneRenderer::usePostProfile(const PostProfile *profile) {
 void SceneRenderer::render(const Camera &camera, const RenderData &data) {
     m_postProcessor.begin();
     drawScene(camera, data);
+    m_depthView->setClipPlanes(camera.getNear(), camera.getFar());
     m_postProcessor.end(m_viewportSize);
 }
 

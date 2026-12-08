@@ -51,6 +51,14 @@ const glm::mat4 &Camera::getProjectionMatrix() const {
     return m_projection;
 }
 
+float Camera::getNear() const {
+    return m_near;
+}
+
+float Camera::getFar() const {
+    return m_far;
+}
+
 void Camera::updateView() {
     glm::vec3 w = glm::normalize(-m_pose.look);
     glm::vec3 v = glm::normalize(m_pose.up - glm::dot(m_pose.up, w) * w);

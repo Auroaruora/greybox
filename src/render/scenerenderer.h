@@ -1,6 +1,7 @@
 #pragma once
 
 #include "camera/camera.h"
+#include "render/postprocess/depthviewpass.h"
 #include "render/postprocess/kuwaharapass.h"
 #include "render/postprocess/postprocessor.h"
 #include "render/postprocess/postprofile.h"
@@ -41,6 +42,7 @@ private:
     SkyUniforms m_skyUniforms;
     PostProcessor m_postProcessor;
     KuwaharaPass *m_kuwahara = nullptr;
+    DepthViewPass *m_depthView = nullptr;
     const PostProfile *m_postProfile = nullptr;
     glm::ivec2 m_viewportSize = glm::ivec2(0);
 };
