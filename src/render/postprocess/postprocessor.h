@@ -23,10 +23,12 @@ public:
     void cleanup();
 
     const std::vector<std::unique_ptr<Pass>> &getPasses() const;
+    const Texture2D &getSceneDepth() const;
 
 private:
     void paintTexture(const Texture2D &texture, const ShaderProgram &shader) const;
 
+    Framebuffer m_sceneBuffer;
     std::array<Framebuffer, 2> m_buffers;
     Quad m_fullscreenQuad;
     ShaderProgram m_copyShader;

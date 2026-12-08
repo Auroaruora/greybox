@@ -17,6 +17,8 @@ public:
     const CameraPose &getPose() const;
     const glm::mat4 &getViewMatrix() const;
     const glm::mat4 &getProjectionMatrix() const;
+    float getNear() const;
+    float getFar() const;
     Ray getRayThrough(const glm::vec2 &ndc) const;
 
 private:

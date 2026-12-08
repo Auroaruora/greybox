@@ -18,6 +18,7 @@ public:
     Texture2D &operator=(const Texture2D &) = delete;
 
     void create(int width, int height, TextureFormat format = TextureFormat::Rgba8, const unsigned char *pixels = nullptr);
+    void createDepth(int width, int height);
     void bind(int slot) const;
     void unbind(int slot) const;
     void generateMipmaps() const;
