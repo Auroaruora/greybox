@@ -5,6 +5,7 @@
 in vec3 worldPos;
 in vec3 worldNormal;
 in vec2 uvCoord;
+in vec4 worldTangent;
 
 out vec4 fragColor;
 
@@ -24,6 +25,11 @@ uniform float textureBlend;
 uniform vec2 textureRepeat;
 
 uniform sampler2D emissiveMap;
+
+uniform sampler2D normalMap;
+uniform bool useNormalMap;
+uniform float normalStrength;
+uniform vec2 normalRepeat;
 
 uniform vec3 cameraPos;
 
@@ -54,8 +60,27 @@ vec3 specularTerm(vec3 N, vec3 L, vec3 E) {
     return ks * cSpecular * highlight;
 }
 
+// The normal the map gives at uv, in world space. T is the tangent (xyz) and its sign (w).
+vec3 mappedNormal(vec3 N, vec4 T, vec2 uv) {
+    vec3 t = T.xyz - dot(T.xyz, N) * N;
+    if (dot(t, t) < 1e-8) {
+        return N;
+    }
+    t = normalize(t);
+    vec3 b = cross(N, t) * T.w;
+
+    // Byte 128 is exactly 0, byte 255 is +1.
+    vec3 m = texture(normalMap, uv * normalRepeat).rgb * (255.0 / 127.0) - 128.0 / 127.0;
+    m.xy *= normalStrength;
+    return normalize(m.x * t + m.y * b + m.z * N);
+}
+
 void main() {
-    vec3 N = normalize(worldNormal);
+    vec3 surfaceNormal = normalize(worldNormal);
+    vec3 N = surfaceNormal;
+    if (useNormalMap) {
+        N = mappedNormal(surfaceNormal, worldTangent, uvCoord);
+    }
     vec3 E = normalize(cameraPos - worldPos);
 
     vec3 diffuse = diffuseColor();
@@ -63,7 +88,7 @@ void main() {
     for (int i = 0; i < lightCount; i++) {
         Light light = lights[i];
         vec3 L = directionToLight(light, worldPos);
-        vec3 intensity = intensityAt(light, L, worldPos) * shadowVisibility(i, light, worldPos, N, L);
+        vec3 intensity = intensityAt(light, L, worldPos) * shadowVisibility(i, light, worldPos, surfaceNormal, L);
 
         color += intensity * (diffuseTerm(N, L, diffuse) + specularTerm(N, L, E));
     }

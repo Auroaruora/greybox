@@ -1,11 +1,16 @@
 #include "objloader.h"
 
 #include "debug/debug.h"
+#include "gl/mesh.h"
 #include "utils/paths.h"
+#include "utils/tangent.h"
 
 #include <glm/glm.hpp>
 
+#include <array>
+#include <cmath>
 #include <fstream>
+#include <map>
 #include <sstream>
 
 namespace {
@@ -51,7 +56,8 @@ VertexIndex parseVertexIndex(const std::string &token, const ObjData &obj) {
 void appendVertex(std::vector<float> &vertexData, glm::vec3 position, glm::vec3 normal, glm::vec2 uv) {
     vertexData.insert(vertexData.end(), {position.x, position.y, position.z,
                                          normal.x, normal.y, normal.z,
-                                         uv.x, uv.y});
+                                         uv.x, uv.y,
+                                         0.0f, 0.0f, 0.0f, 1.0f});
 }
 
 bool appendTriangle(std::vector<float> &vertexData, const ObjData &obj, const VertexIndex (&triangle)[3]) {
@@ -74,6 +80,69 @@ bool appendTriangle(std::vector<float> &vertexData, const ObjData &obj, const Ve
         appendVertex(vertexData, position, normal, uv);
     }
     return true;
+}
+
+const int Stride = Mesh::FloatsPerVertex;
+const int NormalOffset = 3;
+const int UvOffset = 6;
+const int TangentOffset = 8;
+const float KeyScale = 10000.0f;
+
+using CornerKey = std::array<int, 6>;
+
+struct TangentSum {
+    glm::vec3 tangent = glm::vec3(0.0f);
+    glm::vec3 bitangent = glm::vec3(0.0f);
+};
+
+glm::vec3 readVec3(const std::vector<float> &vertexData, size_t offset) {
+    return glm::vec3(vertexData[offset], vertexData[offset + 1], vertexData[offset + 2]);
+}
+
+glm::vec2 readVec2(const std::vector<float> &vertexData, size_t offset) {
+    return glm::vec2(vertexData[offset], vertexData[offset + 1]);
+}
+
+// Vertices with the same position and the same normal are one corner and share one tangent.
+CornerKey getCornerKey(const std::vector<float> &vertexData, size_t vertex) {
+    CornerKey key;
+    for (int i = 0; i < 6; i++) {
+        key[i] = static_cast<int>(std::lround(vertexData[vertex + i] * KeyScale));
+    }
+    return key;
+}
+
+// Tangents are worked out per triangle and added up per corner, so that a smooth surface
+// has smooth tangents, as it has smooth normals.
+void addTangents(std::vector<float> &vertexData) {
+    std::map<CornerKey, TangentSum> sums;
+    for (size_t triangle = 0; triangle + 3 * Stride <= vertexData.size(); triangle += 3 * Stride) {
+        size_t a = triangle;
+        size_t b = triangle + Stride;
+        size_t c = triangle + 2 * Stride;
+
+        glm::vec3 tangent, bitangent;
+        if (!Tangent::ofTriangle(readVec3(vertexData, a), readVec3(vertexData, b), readVec3(vertexData, c),
+                                 readVec2(vertexData, a + UvOffset), readVec2(vertexData, b + UvOffset), readVec2(vertexData, c + UvOffset),
+                                 tangent, bitangent)) {
+            continue;
+        }
+        tangent = glm::normalize(tangent);
+        bitangent = glm::normalize(bitangent);
+        for (size_t vertex : {a, b, c}) {
+            TangentSum &sum = sums[getCornerKey(vertexData, vertex)];
+            sum.tangent += tangent;
+            sum.bitangent += bitangent;
+        }
+    }
+
+    for (size_t vertex = 0; vertex + Stride <= vertexData.size(); vertex += Stride) {
+        const TangentSum &sum = sums[getCornerKey(vertexData, vertex)];
+        glm::vec4 tangent = Tangent::ofCorner(readVec3(vertexData, vertex + NormalOffset), sum.tangent, sum.bitangent);
+        for (int i = 0; i < 4; i++) {
+            vertexData[vertex + TangentOffset + i] = tangent[i];
+        }
+    }
 }
 
 }
@@ -124,9 +193,11 @@ bool ObjLoader::load(const std::string &filepath, std::vector<float> &vertexData
         }
     }
 
+    addTangents(vertexData);
+
     if (skipped > 0) {
         LOG_WARN(filepath << ": skipped " << skipped << " triangles with invalid indices");
     }
-    LOG_DEBUG("loaded " << filepath << ": " << vertexData.size() / 24 << " triangles");
+    LOG_DEBUG("loaded " << filepath << ": " << vertexData.size() / (3 * Stride) << " triangles");
     return true;
 }

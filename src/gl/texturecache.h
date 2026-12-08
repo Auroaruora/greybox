@@ -8,7 +8,7 @@
 
 class TextureCache {
 public:
-    const Texture2D *getTexture(const std::string &filepath);
+    const Texture2D *getTexture(const std::string &filepath, TextureFormat format = TextureFormat::Srgba8);
     void clear();
 
 private:

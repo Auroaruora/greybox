@@ -36,10 +36,19 @@ static void drawShadows(ShadowPass &shadows) {
     shadows.setSettings(settings);
 }
 
+static void drawNormalMapping(NormalMapSettings &settings) {
+    if (!ImGui::CollapsingHeader("Normal mapping", ImGuiTreeNodeFlags_DefaultOpen)) {
+        return;
+    }
+    ImGui::Checkbox("Enabled##normalMapping", &settings.isEnabled);
+    ImGui::SliderFloat("Strength", &settings.strength, 0.0f, 3.0f, "%.2f");
+}
+
 namespace RenderingPanel {
 
 void draw(DebugContext &context) {
     drawShadows(context.sceneRenderer.getShadowPass());
+    drawNormalMapping(context.sceneRenderer.getNormalMapSettings());
 }
 
 }

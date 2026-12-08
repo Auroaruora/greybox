@@ -10,6 +10,11 @@
 #include <string>
 #include <vector>
 
+struct NormalMapSettings {
+    bool isEnabled = true;
+    float strength = 1.0f;
+};
+
 class ShadingProgram {
 public:
     explicit ShadingProgram(const std::string &fragmentPath);
@@ -23,6 +28,7 @@ public:
 
     void setFrame(const Camera &camera, const RenderData &data);
     void setShadows(const ShadowPass &shadows);
+    virtual void setNormalMapping(const NormalMapSettings &settings);
     void setShape(const RenderShapeData &shape);
 
 protected:
@@ -36,6 +42,7 @@ protected:
     virtual void setTextureMap(const RenderShapeData &shape);
     virtual void setEmissiveMap(const RenderShapeData &shape);
     void bindTexture(const Texture2D &texture, int unit);
+    void bindPlaceholder(int unit);
 
     ShaderProgram m_shader;
 
@@ -77,5 +84,5 @@ private:
     std::string m_fragmentPath;
     Uniforms m_uniforms;
     Texture2D m_placeholderTexture;
-    std::array<const Texture2D *, 2> m_boundTextures = {};
+    std::array<const Texture2D *, 3> m_boundTextures = {};
 };

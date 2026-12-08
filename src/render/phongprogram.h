@@ -6,6 +6,8 @@ class PhongProgram : public ShadingProgram {
 public:
     PhongProgram();
 
+    void setNormalMapping(const NormalMapSettings &settings) override;
+
 protected:
     void loadUniforms() override;
     void setSceneData(const RenderData &data) override;
@@ -23,7 +25,14 @@ private:
         GLint cEmissive = -1;
         GLint shininess = -1;
         GLint cameraPos = -1;
+        GLint normalMap = -1;
+        GLint useNormalMap = -1;
+        GLint normalStrength = -1;
+        GLint normalRepeat = -1;
     };
 
+    void setNormalMap(const RenderShapeData &shape);
+
     Uniforms m_uniforms;
+    bool m_isNormalMapping = true;
 };

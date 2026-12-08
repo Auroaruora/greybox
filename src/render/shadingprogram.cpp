@@ -104,6 +104,9 @@ void ShadingProgram::setShadows(const ShadowPass &shadows) {
     shadows.getMap().bindTexture(ShadowMapUnit);
 }
 
+void ShadingProgram::setNormalMapping(const NormalMapSettings &settings) {
+}
+
 void ShadingProgram::setShape(const RenderShapeData &shape) {
     setTransform(shape);
     setMaterial(shape);
@@ -170,4 +173,8 @@ void ShadingProgram::bindTexture(const Texture2D &texture, int unit) {
     }
     texture.bind(unit);
     m_boundTextures[unit] = &texture;
+}
+
+void ShadingProgram::bindPlaceholder(int unit) {
+    bindTexture(m_placeholderTexture, unit);
 }

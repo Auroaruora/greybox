@@ -9,7 +9,7 @@
 
 class Mesh {
 public:
-    static constexpr int FloatsPerVertex = 8;
+    static constexpr int FloatsPerVertex = 12;
 
     Mesh() = default;
     Mesh(const Mesh &) = delete;

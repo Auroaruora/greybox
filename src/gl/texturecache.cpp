@@ -2,7 +2,7 @@
 
 #include "utils/imageloader.h"
 
-const Texture2D *TextureCache::getTexture(const std::string &filepath) {
+const Texture2D *TextureCache::getTexture(const std::string &filepath, TextureFormat format) {
     auto found = m_textures.find(filepath);
     if (found != m_textures.end()) {
         return &found->second;
@@ -18,7 +18,7 @@ const Texture2D *TextureCache::getTexture(const std::string &filepath) {
     }
 
     Texture2D &texture = m_textures[filepath];
-    texture.create(image.width, image.height, TextureFormat::Srgba8, image.pixels.data());
+    texture.create(image.width, image.height, format, image.pixels.data());
     texture.generateMipmaps();
     texture.setRepeat(true);
     return &texture;

@@ -58,6 +58,9 @@ bool AssetReader::load(const std::string &asset, AssetDoc &doc) {
                 if (material.contains("color")) {
                     doc.textures[name] = "models/" + asset + "/" + material.at("color").get<std::string>();
                 }
+                if (material.contains("normal")) {
+                    doc.normalMaps[name] = "models/" + asset + "/" + material.at("normal").get<std::string>();
+                }
             }
         }
     } catch (const std::exception &error) {
