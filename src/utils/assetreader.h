@@ -18,6 +18,7 @@ struct AssetDoc {
     std::vector<std::string> shapes;
     std::vector<std::pair<std::string, ColourSet>> colours;
     std::map<std::string, std::string> textures;
+    std::map<std::string, std::string> normalMaps;
 };
 
 struct PaletteColour {

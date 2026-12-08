@@ -22,6 +22,7 @@ struct RenderShapeData {
     const AABB *bounds = nullptr;
     const Texture2D *textureMap = nullptr;
     const Texture2D *emissiveMap = nullptr;
+    const Texture2D *normalMap = nullptr;
     bool visible = true;
     bool emissiveEnabled = true;
 };

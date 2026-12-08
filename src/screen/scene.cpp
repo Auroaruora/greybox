@@ -105,6 +105,8 @@ void Scene::loadTextures(TextureCache &textureCache) {
     for (RenderShapeData &shape : m_data.shapes) {
         const SceneFileMap &map = shape.primitive.material.textureMap;
         shape.textureMap = map.isUsed ? textureCache.getTexture(map.filename) : nullptr;
+        const SceneFileMap &bump = shape.primitive.material.bumpMap;
+        shape.normalMap = bump.isUsed ? textureCache.getTexture(bump.filename, TextureFormat::Rgba8) : nullptr;
     }
 }
 

@@ -162,6 +162,13 @@ glm::dmat4 holderMatrix(const Input &input, const std::string &name) {
 
 void setMaterial(const Input &input, const AssetDoc &doc, const std::string &name, Part &part) {
     SceneMaterial &material = part.primitive.material;
+    auto normalMap = doc.normalMaps.find(name);
+    if (normalMap != doc.normalMaps.end()) {
+        material.bumpMap.isUsed = true;
+        material.bumpMap.filename = normalMap->second;
+        material.bumpMap.repeatU = 1.0f;
+        material.bumpMap.repeatV = 1.0f;
+    }
     auto texture = doc.textures.find(name);
     if (texture != doc.textures.end()) {
         material.cDiffuse = SceneColor(1.0f, 1.0f, 1.0f, 1.0f);

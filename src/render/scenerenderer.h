@@ -25,6 +25,7 @@ public:
 
     PostProcessor &getPostProcessor();
     ShadowPass &getShadowPass();
+    NormalMapSettings &getNormalMapSettings();
 
 private:
     struct SkyUniforms {
@@ -45,6 +46,7 @@ private:
     SkyUniforms m_skyUniforms;
     PostProcessor m_postProcessor;
     ShadowPass m_shadowPass;
+    NormalMapSettings m_normalMapSettings;
     KuwaharaPass *m_kuwahara = nullptr;
     DepthViewPass *m_depthView = nullptr;
     const PostProfile *m_postProfile = nullptr;

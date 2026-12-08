@@ -214,6 +214,8 @@ add_executable(${PROJECT_NAME}
     src/utils/scenereader.h
     src/utils/shaderloader.cpp
     src/utils/shaderloader.h
+    src/utils/tangent.cpp
+    src/utils/tangent.h
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE external/json external/stb)

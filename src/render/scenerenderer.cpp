@@ -127,6 +127,7 @@ void SceneRenderer::drawScene(const Camera &camera, const RenderData &data) {
     program->bind();
     program->setFrame(camera, data);
     program->setShadows(m_shadowPass);
+    program->setNormalMapping(m_normalMapSettings);
     for (const RenderShapeData &shape : data.shapes) {
         if (shape.mesh == nullptr || !shape.visible) {
             continue;
@@ -158,4 +159,8 @@ PostProcessor &SceneRenderer::getPostProcessor() {
 
 ShadowPass &SceneRenderer::getShadowPass() {
     return m_shadowPass;
+}
+
+NormalMapSettings &SceneRenderer::getNormalMapSettings() {
+    return m_normalMapSettings;
 }

@@ -10,6 +10,6 @@
   "materials": {
     "floorOak": {"color": "textures/floorOak_color.png"},
     "floorOak2": {"color": "textures/floorOak2_color.png"},
-    "floorOak3": {"color": "textures/floorOak3_color.png"}
+    "floorOak3": {"color": "textures/floorOak3_color.png", "normal": "textures/floorOak3_normal.png"}
   }
 }
