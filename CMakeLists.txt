@@ -155,6 +155,8 @@ add_executable(${PROJECT_NAME}
 
     src/render/postprocess/depthviewpass.cpp
     src/render/postprocess/depthviewpass.h
+    src/render/postprocess/fogpass.cpp
+    src/render/postprocess/fogpass.h
     src/render/postprocess/gradepass.cpp
     src/render/postprocess/gradepass.h
     src/render/postprocess/kuwaharapass.cpp
