@@ -1,10 +1,11 @@
 {
   "parts": ["tower", "blades", "windows", "plants"],
-  "shapes": ["a", "b"],
+  "shapes": ["a", "b", "c"],
   "colors": {
     "main": {"shapes": ["a"], "tower": "windmillTower", "blades": "windmillBlades"},
     "painted": {"shapes": ["b"], "tower": "windmillTowerB", "blades": "windmillBladesB", "windows": "windmillWindowsB", "plants": "windmillPlantsB"},
-    "paintedRed": {"shapes": ["b"], "tower": "windmillTowerRed", "blades": "windmillBladesB", "windows": "windmillWindowsB", "plants": "windmillPlantsB"}
+    "paintedRed": {"shapes": ["b"], "tower": "windmillTowerRed", "blades": "windmillBladesB", "windows": "windmillWindowsB", "plants": "windmillPlantsB"},
+    "storybook": {"shapes": ["c"], "*": "windmillC"}
   },
   "materials": {
     "windmillTower": {"color": "textures/windmillTower_color.png"},
@@ -13,6 +14,7 @@
     "windmillBladesB": {"color": "textures/windmillBladesB_color.png"},
     "windmillWindowsB": {"color": "textures/windmillWindowsB_color.png"},
     "windmillPlantsB": {"color": "textures/windmillPlantsB_color.png"},
-    "windmillTowerRed": {"color": "textures/windmillTowerRed_color.png"}
+    "windmillTowerRed": {"color": "textures/windmillTowerRed_color.png"},
+    "windmillC": {"color": "textures/windmillC_color.png"}
   }
 }

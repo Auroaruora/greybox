@@ -1043,7 +1043,7 @@
       "serves": "hill",
       "area": "hill terrain",
       "why": "Stone slab path up the knoll.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}, "c": {"review": ""}},
       "requests": []
     },
     "rocks": {
@@ -1079,7 +1079,7 @@
       "serves": "hill",
       "area": "hill nature",
       "why": "Wild flowers in the grass.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
       "requests": []
     },
     "oakTree": {
@@ -1097,7 +1097,7 @@
       "serves": "hill",
       "area": "hill nature",
       "why": "Small tree on the near knoll.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
       "requests": []
     },
     "cottage": {
@@ -1106,7 +1106,7 @@
       "serves": "hill",
       "area": "hill village",
       "why": "Cottage next to the windmill; its windows light up in the evening.",
-      "variants": {"a": {"review": ""}, "b": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}, "c": {"review": ""}},
       "requests": []
     },
     "windmill": {
@@ -1115,7 +1115,7 @@
       "serves": "hill",
       "area": "hill village",
       "why": "The windmill on the knoll; its sails turn.",
-      "variants": {"a": {"review": ""}, "b": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}, "c": {"review": ""}},
       "requests": []
     },
     "distantVillage": {
@@ -1124,7 +1124,7 @@
       "serves": "hill",
       "area": "hill village",
       "why": "Houses on the far hill.",
-      "variants": {"a": {"review": ""}, "b": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}, "c": {"review": ""}},
       "requests": []
     },
     "fence": {
@@ -1133,7 +1133,7 @@
       "serves": "hill",
       "area": "hill props",
       "why": "Fence along the path.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
       "requests": []
     },
     "gatePosts": {
@@ -1163,13 +1163,22 @@
       "variants": {"a": {"review": ""}},
       "requests": []
     },
+    "hillProps": {
+      "status": "used",
+      "level": "L4",
+      "serves": "hill",
+      "area": "hill props",
+      "why": "Small props along the tour path: bench, swing, signpost, lamp, wall, wildflowers, haystack, yard bits, chime, mailbox.",
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
+      "requests": []
+    },
     "clothesline": {
       "status": "used",
       "level": "L4",
       "serves": "hill",
       "area": "hill props",
       "why": "Clothesline by the cottage.",
-      "variants": {"a": {"review": ""}},
+      "variants": {"a": {"review": ""}, "b": {"review": ""}},
       "requests": []
     },
     "clouds": {

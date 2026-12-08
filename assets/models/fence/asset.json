@@ -1,6 +1,12 @@
 {
   "parts": ["rails"],
-  "shapes": ["a"],
-  "colors": {"main": {"rails": "fenceRails"}},
-  "materials": {"fenceRails": {"color": "textures/fenceRails_color.png"}}
+  "shapes": ["a", "b"],
+  "colors": {
+    "main": {"shapes": ["a"], "rails": "fenceRails"},
+    "painted": {"shapes": ["b"], "rails": "fenceRailsB"}
+  },
+  "materials": {
+    "fenceRails": {"color": "textures/fenceRails_color.png"},
+    "fenceRailsB": {"color": "textures/fenceRailsB_color.png"}
+  }
 }

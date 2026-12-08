@@ -1,6 +1,13 @@
 {
-  "parts": ["slabs"],
-  "shapes": ["a"],
-  "colors": {"main": {"slabs": "hillPathSlabs"}},
-  "materials": {"hillPathSlabs": {"color": "textures/hillPathSlabs_color.png"}}
+  "parts": ["slabs", "dirt"],
+  "shapes": ["a", "b", "c"],
+  "colors": {
+    "main": {"shapes": ["a", "b"], "slabs": "hillPathSlabs"},
+    "mossy": {"shapes": ["c"], "slabs": "hillPathSlabsC", "dirt": "hillPathDirtC"}
+  },
+  "materials": {
+    "hillPathSlabs": {"color": "textures/hillPathSlabs_color.png"},
+    "hillPathSlabsC": {"color": "textures/hillPathSlabsC_color.png"},
+    "hillPathDirtC": {"color": "textures/hillPathDirtC_color.png"}
+  }
 }
