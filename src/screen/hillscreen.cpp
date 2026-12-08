@@ -14,6 +14,7 @@ static const KuwaharaSettings Kuwahara = {20.2f, 11.7f, 2.5f, 1.73f, 2};
 HillScreen::HillScreen(const std::string &name, const std::string &sceneFile) : Screen(name, sceneFile) {
     m_cameraSystem.add(std::make_unique<DebugController>());
     m_postProfile.kuwahara = Kuwahara;
+    m_postProfile.lut = "Meadow";
 }
 
 void HillScreen::transit() {
