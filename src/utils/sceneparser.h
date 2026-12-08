@@ -8,6 +8,7 @@
 #include <vector>
 #include <string>
 
+class AABB;
 class Mesh;
 class Texture2D;
 
@@ -18,6 +19,7 @@ struct RenderShapeData {
     glm::mat4 inverseCtm;
     glm::mat3 normalMatrix;
     const Mesh *mesh = nullptr;
+    const AABB *bounds = nullptr;
     const Texture2D *textureMap = nullptr;
     const Texture2D *emissiveMap = nullptr;
     bool visible = true;

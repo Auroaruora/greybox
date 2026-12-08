@@ -3,6 +3,7 @@
 #include "camera/camera.h"
 #include "gl/shaderprogram.h"
 #include "gl/texture2d.h"
+#include "render/shadowpass.h"
 #include "utils/sceneparser.h"
 
 #include <array>
@@ -21,6 +22,7 @@ public:
     bool isValid() const;
 
     void setFrame(const Camera &camera, const RenderData &data);
+    void setShadows(const ShadowPass &shadows);
     void setShape(const RenderShapeData &shape);
 
 protected:
@@ -48,6 +50,9 @@ private:
         GLint function = -1;
         GLint angle = -1;
         GLint penumbra = -1;
+        GLint shadowFirstView = -1;
+        GLint shadowClip = -1;
+        GLint shadowTexel = -1;
     };
 
     struct Uniforms {
@@ -60,7 +65,11 @@ private:
         GLint textureBlend = -1;
         GLint textureRepeat = -1;
         GLint emissiveMap = -1;
+        GLint shadowMaps = -1;
+        GLint shadowBias = -1;
+        GLint shadowSoftness = -1;
         std::array<LightUniforms, MaxLights> lights;
+        std::array<GLint, ShadowPass::MaxViews> lightSpaceMatrices;
     };
 
     void loadSharedUniforms();

@@ -67,6 +67,7 @@ struct SceneLight {
 
     float width, height; // No longer supported (area lights)
 
+    bool castsShadow = true;
     std::string name;
     std::string emitter;
 };
@@ -88,6 +89,7 @@ struct SceneLightData {
     float width, height; // No longer supported (area lights)
 
     bool enabled = true;
+    bool castsShadow = true;
     std::string name;
     std::string emitter;
 };

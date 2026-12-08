@@ -48,6 +48,7 @@ struct LightSource {
     std::optional<glm::dvec3> direction;
     double angle = 0.0;
     double penumbra = 0.0;
+    bool shadow = true;
 };
 
 struct LightSetting {

@@ -47,6 +47,7 @@ struct Light {
     glm::dvec3 direction;
     double angle = 0.0;
     double penumbra = 0.0;
+    bool castsShadow = true;
     std::string emitter;
 };
 
@@ -278,6 +279,7 @@ Light makeLight(const Input &input, const LightSource &source, const LightSettin
     light.color = setting.color * setting.intensity;
     light.position = source.position.value_or(glm::dvec3(0.0));
     light.direction = setting.direction.value_or(source.direction.value_or(Forward));
+    light.castsShadow = source.shadow;
     if (isAttached(input, source)) {
         glm::dmat4 holder = holderMatrix(input, source.attach);
         light.position = glm::dvec3(holder * glm::dvec4(light.position, 1.0));
@@ -320,6 +322,7 @@ SceneLightData toLightData(const Light &light, int id) {
     data.type = light.type;
     data.name = light.name;
     data.emitter = light.emitter;
+    data.castsShadow = light.castsShadow;
     data.color = SceneColor(toFloat(light.color), 1.0f);
     data.function = Attenuation;
     data.pos = glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
@@ -347,6 +350,7 @@ void addLight(SceneTree &tree, SceneNode *root, const Light &light, int id) {
     sceneLight->type = data.type;
     sceneLight->name = data.name;
     sceneLight->emitter = data.emitter;
+    sceneLight->castsShadow = data.castsShadow;
     sceneLight->color = data.color;
     sceneLight->function = data.function;
     sceneLight->penumbra = data.penumbra;
@@ -516,6 +520,7 @@ void traverse(SceneNode* node, glm::mat4 ctm, RenderData& renderData) {
         lightData.type     = light->type;
         lightData.name     = light->name;
         lightData.emitter  = light->emitter;
+        lightData.castsShadow = light->castsShadow;
         lightData.color    = light->color;
         lightData.function = light->function;
         lightData.penumbra = light->penumbra;
