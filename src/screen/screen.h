@@ -39,6 +39,7 @@ protected:
     Scene m_scene;
     Animator m_animator;
     PostProfile m_postProfile;
+    ShadowSettings m_shadowSettings;
     CameraSystem m_cameraSystem;
     InteractionSystem m_interactionSystem;
 

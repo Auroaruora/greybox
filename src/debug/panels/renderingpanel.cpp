@@ -30,7 +30,7 @@ static void drawShadows(ShadowPass &shadows) {
     int resolution = getResolutionIndex(settings.resolution);
     ImGui::Checkbox("Enabled##shadows", &settings.isEnabled);
     ImGui::Combo("Resolution", &resolution, ResolutionNames);
-    ImGui::SliderFloat("Bias (texels)", &settings.bias, 0.0f, 10.0f, "%.1f");
+    ImGui::SliderFloat("Normal offset (texels)", &settings.normalOffset, 0.0f, 10.0f, "%.1f");
     ImGui::SliderInt("Softness", &settings.softness, 0, 4);
     settings.resolution = Resolutions[resolution];
     shadows.setSettings(settings);

@@ -47,7 +47,7 @@ void ShadingProgram::loadSharedUniforms() {
     m_uniforms.textureRepeat = m_shader.getLocation("textureRepeat");
     m_uniforms.emissiveMap = m_shader.getLocation("emissiveMap");
     m_uniforms.shadowMaps = m_shader.getLocation("shadowMaps");
-    m_uniforms.shadowBias = m_shader.getLocation("shadowBias");
+    m_uniforms.shadowNormalOffset = m_shader.getLocation("shadowNormalOffset");
     m_uniforms.shadowSoftness = m_shader.getLocation("shadowSoftness");
     m_shader.bind();
     m_shader.setInt(m_uniforms.textureMap, TextureMapUnit);
@@ -87,7 +87,7 @@ void ShadingProgram::setShadows(const ShadowPass &shadows) {
     static_assert(ShadowPass::MaxLights == MaxLights, "the shadow pass and the shading programs count lights the same way");
 
     const ShadowSettings &settings = shadows.getSettings();
-    m_shader.setFloat(m_uniforms.shadowBias, settings.bias);
+    m_shader.setFloat(m_uniforms.shadowNormalOffset, settings.normalOffset);
     m_shader.setInt(m_uniforms.shadowSoftness, settings.softness);
 
     const std::vector<ShadowView> &views = shadows.getViews();
