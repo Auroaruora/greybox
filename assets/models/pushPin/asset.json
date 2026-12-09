@@ -1,0 +1,5 @@
+{
+  "parts": ["head"],
+  "shapes": ["a"],
+  "colors": {"orange": {"head": "orange"}, "yellow": {"head": "yellowLight4"}, "blue": {"head": "blue3"}}
+}

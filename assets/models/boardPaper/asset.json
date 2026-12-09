@@ -1,6 +1,6 @@
 {
   "parts": ["body"],
-  "shapes": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t"],
+  "shapes": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "aa", "ab"],
   "colors": {
     "greyLight5": {"body": "greyLight5"},
     "roomSketch": {"shapes": ["h"], "body": "roomSketch"},
@@ -12,7 +12,15 @@
     "clipInk": {"shapes": ["k"], "body": "clipInk"},
     "lampSketch": {"shapes": ["n"], "body": "lampSketch"},
     "clipToon": {"shapes": ["l"], "body": "clipToon"},
-    "clipCottage": {"shapes": ["m"], "body": "clipCottage"}
+    "clipCottage": {"shapes": ["m"], "body": "clipCottage"},
+    "windmillSheet": {"shapes": ["u"], "body": "windmillSheet"},
+    "oakSheet": {"shapes": ["v"], "body": "oakSheet"},
+    "cartSheet": {"shapes": ["w"], "body": "cartSheet"},
+    "knollSheet": {"shapes": ["x"], "body": "knollSheet"},
+    "propsSheet": {"shapes": ["y"], "body": "propsSheet"},
+    "clothesSheet": {"shapes": ["z"], "body": "clothesSheet"},
+    "swatchStrip": {"shapes": ["aa"], "body": "swatchStrip"},
+    "brownSticker": {"shapes": ["ab"], "body": "brownSticker"}
   },
   "materials": {
     "checklist": {"color": "textures/checklist_color.png"},
@@ -24,6 +32,14 @@
     "pipeline": {"color": "textures/pipeline_color.png"},
     "roomSketch": {"color": "textures/roomSketch_color.png"},
     "teapotSketch": {"color": "textures/teapotSketch_color.png"},
-    "thumbsSketch": {"color": "textures/thumbsSketch_color.png"}
+    "thumbsSketch": {"color": "textures/thumbsSketch_color.png"},
+    "windmillSheet": {"color": "textures/windmillSheet_color.png"},
+    "oakSheet": {"color": "textures/oakSheet_color.png"},
+    "cartSheet": {"color": "textures/cartSheet_color.png"},
+    "knollSheet": {"color": "textures/knollSheet_color.png"},
+    "propsSheet": {"color": "textures/propsSheet_color.png"},
+    "clothesSheet": {"color": "textures/clothesSheet_color.png"},
+    "swatchStrip": {"color": "textures/swatchStrip_color.png"},
+    "brownSticker": {"color": "textures/brownSticker_color.png"}
   }
 }

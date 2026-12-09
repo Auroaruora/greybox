@@ -80,7 +80,15 @@
         "q": {"review": ""},
         "r": {"review": ""},
         "s": {"review": ""},
-        "t": {"review": ""}
+        "t": {"review": ""},
+        "u": {"review": ""},
+        "v": {"review": ""},
+        "w": {"review": ""},
+        "x": {"review": ""},
+        "y": {"review": ""},
+        "z": {"review": ""},
+        "aa": {"review": ""},
+        "ab": {"review": ""}
       },
       "requests": []
     },
@@ -1187,6 +1195,15 @@
       "serves": "hill",
       "area": "hill sky",
       "why": "Cumulus clouds around the hill.",
+      "variants": {"a": {"review": ""}},
+      "requests": []
+    },
+    "pushPin": {
+      "status": "used",
+      "level": "L4",
+      "serves": "life",
+      "area": "wall",
+      "why": "Pins the design sheets to the board.",
       "variants": {"a": {"review": ""}},
       "requests": []
     }

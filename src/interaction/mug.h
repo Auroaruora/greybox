@@ -23,7 +23,7 @@ public:
     const std::string &getIcon() const override;
 
 private:
-    static constexpr int FullSips = 4;
+    static constexpr int FullSips = 3;
 
     void updateCoffee(Scene &scene);
     float getDuration() const;

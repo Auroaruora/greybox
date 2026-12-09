@@ -16,7 +16,7 @@ static const std::string OtherSipSound = "mugSip2";
 static const std::string LastSipSound = "mugLastSip";
 static const std::string PutDownSound = "mugPutDown";
 
-static const float SipDrop = 0.02f;
+static const float SipDrop = 0.0267f;
 
 static const float HoldForward = 0.30f;
 static const float HoldRight = 0.0f;

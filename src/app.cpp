@@ -12,7 +12,7 @@ static const int WindowWidth = 1280;
 static const int WindowHeight = 720;
 
 bool App::initialize() {
-    if (!m_window.create(WindowWidth, WindowHeight, "Greybox")) {
+    if (!m_window.create(WindowWidth, WindowHeight, "Night Shift")) {
         return false;
     }
 
