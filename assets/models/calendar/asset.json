@@ -1,6 +1,14 @@
 {
   "parts": ["body"],
   "shapes": ["a", "b"],
-  "colors": {"november": {"shapes": ["a"], "body": "november"}, "calendar": {"shapes": ["b"], "body": "calendar"}},
-  "materials": {"november": {"color": "textures/november_color.png"}, "calendar": {"color": "textures/calendar_color.png"}}
+  "colors": {
+    "november": {"shapes": ["a"], "body": "november"},
+    "calendar": {"shapes": ["b"], "body": "calendar"},
+    "december": {"shapes": ["b"], "body": "december"}
+  },
+  "materials": {
+    "november": {"color": "textures/november_color.png"},
+    "calendar": {"color": "textures/calendar_color.png"},
+    "december": {"color": "textures/december_color.png"}
+  }
 }

@@ -1,0 +1,42 @@
+{
+  "fps": 24,
+  "end": 17.5,
+  "fadeIn": 0.3,
+  "fadeOut": 16.9,
+  "lampOn": 0.4,
+  "font": {
+    "regular": ["/System/Library/Fonts/Supplemental/ChalkboardSE.ttc", 1],
+    "light": ["/System/Library/Fonts/Supplemental/ChalkboardSE.ttc", 0],
+    "bold": ["/System/Library/Fonts/Supplemental/ChalkboardSE.ttc", 2]
+  },
+  "title": {"swapStart": 0.8, "swapEnd": 2.8, "arcCenter": -0.13, "arcRadius": 2.18},
+  "blocks": {
+    "title": {"start": 0.0, "lines": [
+      ["Night Shift", 0.07, 1.0, "title"],
+      ["CREDITS", -0.83, 0.265, "subtitle"]
+    ]},
+    "aurora": {"start": -3.9, "lines": [
+      ["Aurora", 0.0, 0.44, "name"],
+      ["Camera Paths", -0.65, 0.27, "item"],
+      ["Post-processing Pipeline", -1.07, 0.27, "item"],
+      ["Color Grading", -1.49, 0.27, "item"],
+      ["Stylized Filters (Kuwahara)", -1.91, 0.27, "item"],
+      ["Art Direction & Sound Design", -2.4, 0.23, "dim"]
+    ]},
+    "chris": {"start": -9.3, "lines": [
+      ["Chris", 0.0, 0.44, "name"],
+      ["Depth Buffers", -0.65, 0.27, "item"],
+      ["Realtime Fog", -1.07, 0.27, "item"],
+      ["Shadow Mapping", -1.49, 0.27, "item"],
+      ["Normal Mapping", -1.91, 0.27, "item"]
+    ]},
+    "thanks": {"start": -15.0, "lines": [
+      ["Special thanks to Daniel Ritchie", 0.0, 0.3, "thanks"],
+      ["and our TA Sue An", -0.45, 0.3, "thanks"]
+    ]}
+  },
+  "beats": [
+    [0.0, "title"], [3.0, "title"], [5.0, "auroraIn"], [9.0, "auroraOut"],
+    [11.4, "chrisIn"], [14.0, "chrisOut"], [16.0, "final"], [17.5, "final"]
+  ]
+}

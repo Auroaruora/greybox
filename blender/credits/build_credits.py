@@ -12,78 +12,18 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 ASSETS = os.path.join(REPO, "assets")
 OUT = os.path.join(REPO, "captures", "credits")
 
-VARIANTS = {
-    "full": {"fadeIn": 0.8, "lampOn": 1.2, "fadeOut": 26.0, "end": 27.5,
-             "aurora": -4.4, "chris": -9.6, "thanks": -15.0,
-             "beats": [(2.0, "title"), (4.2, "auroraIn"), (11.5, "auroraOut"), (13.3, "chrisIn"), (20.5, "chrisOut"), (22.5, "final")]},
-    "short": {"fadeIn": 0.3, "lampOn": 0.4, "fadeOut": 14.4, "end": 15.0,
-              "aurora": -3.9, "chris": -9.3, "thanks": -15.0,
-              "beats": [(0.9, "title"), (1.8, "auroraIn"), (3.6, "aurora"), (5.6, "aurora"), (7.2, "auroraOut"),
-                        (8.1, "chrisIn"), (9.3, "chris"), (10.6, "chris"), (11.8, "chrisOut"), (12.9, "final")]},
-}
+with open(os.path.join(HERE, "credits.json")) as file:
+    CONFIG = json.load(file)
 
-FPS = 24
-DRIFT = 0.45
+FPS = CONFIG["fps"]
+END = CONFIG["end"]
+LAMP_ON = CONFIG["lampOn"]
+TRAVEL = 0.22 - CONFIG["blocks"]["thanks"]["start"]
+BLEND = os.path.join(HERE, "credits.blend")
+FRAMES = os.path.join(OUT, "frames", "")
 FOCAL = 85.0
 DISTANCE = 30.0
-GUTTER = 4.35
 KUWAHARA = 6
-
-FONT = "/System/Library/Fonts/Supplemental/Georgia.ttf"
-FONT_ITALIC = "/System/Library/Fonts/Supplemental/Georgia Italic.ttf"
-CREAM = (1.0, 0.93, 0.80)
-CREAM_DIM = (0.80, 0.74, 0.66)
-
-BLOCKS = [
-    ("title", [("CREDITS", 0.0, 0.52, "title")]),
-    ("aurora", [
-        ("Aurora", 0.0, 0.44, "name"),
-        ("Camera Paths", -0.65, 0.27, "item"),
-        ("Post-processing Pipeline", -1.07, 0.27, "item"),
-        ("Color Grading", -1.49, 0.27, "item"),
-        ("Stylized Filters (Kuwahara)", -1.91, 0.27, "item"),
-        ("Art Direction & Sound Design", -2.4, 0.23, "dim"),
-    ]),
-    ("chris", [
-        ("Chris", 0.0, 0.44, "name"),
-        ("Depth Buffers", -0.65, 0.27, "item"),
-        ("Realtime Fog", -1.07, 0.27, "item"),
-        ("Shadow Mapping", -1.49, 0.27, "item"),
-        ("Normal Mapping", -1.91, 0.27, "item"),
-    ]),
-    ("thanks", [
-        ("Special thanks to Daniel Ritchie", 0.0, 0.3, "thanks"),
-        ("and our TA Sue An", -0.45, 0.3, "thanks"),
-    ]),
-]
-
-
-def use_variant(name):
-    global VARIANT, BLEND, FRAMES, FADE_IN, LAMP_ON, FADE_OUT, END, BEATS
-    global LINES, FINAL_OFFSET, AURORA_CENTER, CHRIS_CENTER
-    v = VARIANTS[name]
-    VARIANT = name
-    suffix = "" if name == "full" else "_" + name
-    BLEND = os.path.join(HERE, "credits%s.blend" % suffix)
-    FRAMES = os.path.join(OUT, "frames%s" % suffix, "")
-    FADE_IN, LAMP_ON, FADE_OUT, END = v["fadeIn"], v["lampOn"], v["fadeOut"], v["end"]
-    starts = {"title": 0.0, "aurora": v["aurora"], "chris": v["chris"], "thanks": v["thanks"]}
-    LINES = [(body, starts[block] + z, size, style) for block, lines in BLOCKS for body, z, size, style in lines]
-    FINAL_OFFSET = -(v["thanks"] - 0.22)
-    AURORA_CENTER = v["aurora"] - 1.2
-    CHRIS_CENTER = v["chris"] - 1.0
-    marks = {
-        "title": 0.0,
-        "auroraIn": -AURORA_CENTER - DRIFT,
-        "aurora": -AURORA_CENTER,
-        "auroraOut": -AURORA_CENTER + DRIFT,
-        "chrisIn": -CHRIS_CENTER - DRIFT,
-        "chris": -CHRIS_CENTER,
-        "chrisOut": -CHRIS_CENTER + DRIFT,
-        "final": FINAL_OFFSET,
-    }
-    BEATS = [(t, marks[mark]) for t, mark in v["beats"]]
-
 
 FAR_PROPS_SPEED = 0.8
 MID_PROPS_SPEED = 0.92
@@ -314,15 +254,15 @@ def fit_group(root, container, height, width):
     return scale
 
 
-def make_group(name, layer, x, z):
+def make_group(name, layer, x, track):
     root = make_empty(name, layer)
-    root.location = (x, 0.0, z)
+    root.location = (x, 0.0, -track * layer["speed"])
     container = make_empty(name + "_fit", root)
     return root, container
 
 
-def build_desk(layer):
-    root, container = make_group("desk", layer, -4.6, -0.5)
+def build_desk(layer, x, track):
+    root, container = make_group("desk", layer, x, track)
     lamp_holder = engine_matrix((0.0, 0.0, 0.0), (0.0, 35.0, 0.0))
     for part in ["base", "arm", "shade", "bulb"]:
         import_part("deskLamp", "d", "green2", part, lamp_holder, container)
@@ -429,19 +369,19 @@ def add_steam(parent, top):
             curve.modifiers.new("CYCLES")
 
 
-def build_windmill(layer):
-    root, container = make_group("windmill", layer, -4.0, AURORA_CENTER * MID_PROPS_SPEED + 0.6)
+def build_windmill(layer, x, track):
+    root, container = make_group("windmill", layer, x, track)
     holder = Matrix.Identity(4)
     parts = {}
     for part in ["tower", "blades", "windows", "plants"]:
         parts[part] = import_part("windmill", "c", "storybook", part, holder, container)
     fit_group(root, container, 3.3, 2.7)
     animate_part(parts["blades"], holder, "center", [(0.0, (0, 0, 0)), (11.6, (0, 0, 360))], False, True)
-    add_wobble(root, 2, yaw=6.0, base_yaw=200.0, tilt=-4.0)
+    add_wobble(root, 2, yaw=6.0, base_yaw=160.0, tilt=4.0)
 
 
-def build_chime(layer):
-    root, container = make_group("chime", layer, 4.8, AURORA_CENTER * FAR_PROPS_SPEED + 1.3)
+def build_chime(layer, x, track):
+    root, container = make_group("chime", layer, x, track)
     holder = Matrix.Identity(4)
     chime = import_part("cottage", "c", "storybook", "chime", holder, container)
     fit_group(root, container, 1.7, 1.4)
@@ -450,8 +390,8 @@ def build_chime(layer):
     add_wobble(root, 3, bob=0.05, yaw=8.0, base_yaw=10.0, tilt=6.0)
 
 
-def build_knoll(layer):
-    root, container = make_group("knoll", layer, -4.1, -FINAL_OFFSET * KNOLL_SPEED - 0.1)
+def build_knoll(layer, x, track):
+    root, container = make_group("knoll", layer, x, track)
     tree_holder = engine_matrix((-6.76388, 12.38278, 54.66554), (0.0, 0.0, 0.0))
     tree = import_part("knollTree", "b", "painted", "tree", tree_holder, container)
     swing_holder = Matrix.Identity(4)
@@ -459,18 +399,27 @@ def build_knoll(layer):
     fit_group(root, container, 3.2, 2.8)
     animate_part(tree, tree_holder, "base", [(0.0, (0, 0, 0)), (2.9, (0.6, 0, 0.4)), (5.8, (0, 0, 0))], True)
     animate_part(swing, swing_holder, "top", [(0.0, (-10, 0, 0)), (1.45, (10, 0, 0)), (2.9, (-10, 0, 0))], True)
-    add_wobble(root, 4, yaw=6.0, base_yaw=20.0, tilt=-3.0)
+    add_wobble(root, 4, yaw=6.0, base_yaw=-20.0, tilt=3.0)
 
 
-def build_clothesline(layer):
-    root, container = make_group("clothesline", layer, 4.6, CHRIS_CENTER * MID_PROPS_SPEED + 0.2)
+def build_clothesline(layer, x, track):
+    root, container = make_group("clothesline", layer, x, track)
     holder = engine_matrix((0.0, 0.0, 0.0), (0.0, 90.0, 0.0))
     import_part("clothesline", "b", "painted", "line", holder, container)
     clothes = import_part("clothesline", "b", "painted", "clothes", holder, container)
     fit_group(root, container, 1.7, 2.5)
     keys = load_json(os.path.join(ASSETS, "scenes", "hill", "animations.json"))["transforms"]["breeze"]["clothesline01/clothes"]["keys"]
     animate_part(clothes, holder, "top", [(k["time"], k["rotate"]) for k in keys], True)
-    add_wobble(root, 5, yaw=6.0, base_yaw=25.0, tilt=5.0)
+    add_wobble(root, 5, yaw=6.0, base_yaw=-25.0, tilt=-5.0)
+
+
+def build_cottage(layer, x, track):
+    root, container = make_group("cottage", layer, x, track)
+    holder = Matrix.Identity(4)
+    for part in ["walls", "roof", "door", "windows", "plants"]:
+        import_part("cottage", "c", "storybook", part, holder, container)
+    fit_group(root, container, 2.6, 3.0)
+    add_wobble(root, 7, bob=0.04, yaw=5.0, base_yaw=200.0, tilt=-4.0)
 
 
 def build_sky(camera):
@@ -499,10 +448,10 @@ def build_sky(camera):
     height.inputs[1].default_value = 0.28
     links.new(split.outputs["Y"], height.inputs[0])
     shift = height.inputs[2]
-    for t, offset in BEATS:
-        shift.default_value = 0.72 * (1.0 - offset / FINAL_OFFSET)
+    for t, value in [(0.0, 0.72), (END, 0.0)]:
+        shift.default_value = value
         shift.keyframe_insert("default_value", frame=seconds(t))
-    smooth_keys(material.node_tree.animation_data.action.fcurves)
+    make_linear(material.node_tree.animation_data.action.fcurves)
     ramp = nodes.new("ShaderNodeValToRGB")
     stops = [
         (0.0, (0.80, 0.60, 0.50)),
@@ -564,7 +513,7 @@ def build_far(layer):
     for i in range(9):
         side = -1 if i % 2 == 0 else 1
         cx = side * rng.uniform(3.9, 7.2)
-        cz = -FINAL_OFFSET * FAR_SPEED + rng.uniform(-2.8, 0.6)
+        cz = -TRAVEL * FAR_SPEED + rng.uniform(-2.8, 0.6)
         for j in range(5):
             r = rng.uniform(0.35, 0.7)
             blob = make_blob("cloud%d_%d" % (i, j), layer, cloud, r, (cx + rng.uniform(-0.9, 0.9), 8.0, cz + rng.uniform(-0.15, 0.25)))
@@ -578,60 +527,26 @@ def build_near(layer):
     for i in range(14):
         side = -1 if i % 2 == 0 else 1
         x = side * rng.uniform(3.4, 6.5)
-        z = rng.uniform(-FINAL_OFFSET * NEAR_SPEED - 2, 3)
+        z = rng.uniform(-TRAVEL * NEAR_SPEED - 2, 3)
         blob = make_blob("mote%d" % i, layer, mote, rng.uniform(0.025, 0.05), (x, -6.0, z))
         blob.color = (1, 1, 1, rng.uniform(0.12, 0.28))
 
 
-def build_text():
-    regular = bpy.data.fonts.load(FONT)
-    italic = bpy.data.fonts.load(FONT_ITALIC)
-    materials = {}
-    for key, color, strength in [("cream", CREAM, 1.0), ("dim", CREAM_DIM, 0.9)]:
-        material = bpy.data.materials.new("text_" + key)
-        material.use_nodes = True
-        nodes = material.node_tree.nodes
-        nodes.clear()
-        output = nodes.new("ShaderNodeOutputMaterial")
-        emission = nodes.new("ShaderNodeEmission")
-        emission.inputs[0].default_value = (*color, 1)
-        emission.inputs[1].default_value = strength
-        material.node_tree.links.new(emission.outputs[0], output.inputs[0])
-        materials[key] = material
-    layer = bpy.data.objects.new("textLayer", None)
-    TEXT.objects.link(layer)
-    for i, (body, z, size, style) in enumerate(LINES):
-        curve = bpy.data.curves.new("line%d" % i, "FONT")
-        curve.body = body
-        curve.align_x = "CENTER"
-        curve.align_y = "CENTER"
-        curve.size = size
-        curve.font = italic if style in ("dim", "thanks") else regular
-        if style == "title":
-            curve.space_character = 1.35
-        obj = bpy.data.objects.new("line%d" % i, curve)
-        TEXT.objects.link(obj)
-        obj.parent = layer
-        obj.location = (0.0, 0.0, z)
-        obj.rotation_euler = (math.radians(90), 0, 0)
-        obj.data.materials.append(materials["dim" if style == "dim" else "cream"])
-    return layer
-
-
-def smooth_keys(curves):
+def make_linear(curves):
     for curve in curves:
         for point in curve.keyframe_points:
-            point.interpolation = "BEZIER"
-            point.handle_left_type = "AUTO_CLAMPED"
-            point.handle_right_type = "AUTO_CLAMPED"
+            point.interpolation = "LINEAR"
         curve.update()
 
 
-def scroll(layer, speed):
-    for t, offset in BEATS:
-        layer.location.z = offset * speed
+def make_layer(name, speed):
+    layer = make_empty(name)
+    layer["speed"] = speed
+    for t, value in [(0.0, 0.0), (END, TRAVEL * speed)]:
+        layer.location.z = value
         layer.keyframe_insert("location", index=2, frame=seconds(t))
-    smooth_keys([layer.animation_data.action.fcurves.find("location", index=2)])
+    make_linear([layer.animation_data.action.fcurves.find("location", index=2)])
+    return layer
 
 
 def set_engine(scene):
@@ -648,9 +563,6 @@ def build_compositor(scene):
     tree = scene.node_tree
     tree.nodes.clear()
     world = tree.nodes.new("CompositorNodeRLayers")
-    world.layer = "World"
-    text = tree.nodes.new("CompositorNodeRLayers")
-    text.layer = "Text"
     kuwahara = tree.nodes.new("CompositorNodeKuwahara")
     for attr, value in [("variation", "ANISOTROPIC"), ("size", KUWAHARA), ("uniformity", 4), ("sharpness", 0.5), ("eccentricity", 1.0)]:
         if hasattr(kuwahara, attr):
@@ -658,38 +570,12 @@ def build_compositor(scene):
         elif attr.capitalize() in kuwahara.inputs:
             kuwahara.inputs[attr.capitalize()].default_value = value
     tree.links.new(world.outputs["Image"], kuwahara.inputs[0])
-    blur = tree.nodes.new("CompositorNodeBlur")
-    blur.size_x = 14
-    blur.size_y = 14
-    blur.filter_type = "GAUSS"
-    tree.links.new(text.outputs["Alpha"], blur.inputs[0])
-    shade = tree.nodes.new("CompositorNodeMath")
-    shade.operation = "MULTIPLY"
-    shade.inputs[1].default_value = 0.55
-    tree.links.new(blur.outputs[0], shade.inputs[0])
-    shadow = tree.nodes.new("CompositorNodeSetAlpha")
-    shadow.mode = "REPLACE_ALPHA"
-    shadow.inputs[0].default_value = (0.02, 0.02, 0.05, 1.0)
-    tree.links.new(shade.outputs[0], shadow.inputs[1])
-    under = tree.nodes.new("CompositorNodeAlphaOver")
-    tree.links.new(kuwahara.outputs[0], under.inputs[1])
-    tree.links.new(shadow.outputs[0], under.inputs[2])
-    over = tree.nodes.new("CompositorNodeAlphaOver")
-    tree.links.new(under.outputs[0], over.inputs[1])
-    tree.links.new(text.outputs["Image"], over.inputs[2])
-    fade = tree.nodes.new("CompositorNodeMixRGB")
-    fade.inputs[1].default_value = (0, 0, 0, 1)
-    tree.links.new(over.outputs[0], fade.inputs[2])
-    factor = fade.inputs[0]
-    for t, value in [(0.0, 0.0), (FADE_IN, 1.0), (FADE_OUT, 1.0), (END, 0.0)]:
-        factor.default_value = value
-        factor.keyframe_insert("default_value", frame=seconds(t))
     composite = tree.nodes.new("CompositorNodeComposite")
-    tree.links.new(fade.outputs[0], composite.inputs[0])
+    tree.links.new(kuwahara.outputs[0], composite.inputs[0])
 
 
 def build():
-    global WORLD, TEXT, BULB
+    global WORLD, BULB
     reset()
     scene = bpy.context.scene
     scene.name = "credits"
@@ -698,11 +584,10 @@ def build():
     scene.frame_end = seconds(END)
     scene.render.resolution_x = 1920
     scene.render.resolution_y = 1080
-    scene.render.film_transparent = True
+    scene.render.film_transparent = False
     scene.view_settings.view_transform = "Standard"
     set_engine(scene)
     WORLD = make_collection("World")
-    TEXT = make_collection("Text")
     BULB = bulb_material()
 
     world = bpy.data.worlds.new("ambient")
@@ -728,35 +613,23 @@ def build():
     sun.rotation_euler = (math.radians(50), math.radians(-35), math.radians(-30))
 
     build_sky(camera)
-    far_props = make_empty("farPropsLayer")
-    mid_props = make_empty("midPropsLayer")
-    front_props = make_empty("frontPropsLayer")
-    knoll_props = make_empty("knollLayer")
-    far = make_empty("farLayer")
-    near = make_empty("nearLayer")
-    build_desk(mid_props)
-    build_windmill(mid_props)
-    build_chime(far_props)
-    build_knoll(knoll_props)
-    build_clothesline(mid_props)
+    far_props = make_layer("farPropsLayer", FAR_PROPS_SPEED)
+    mid_props = make_layer("midPropsLayer", MID_PROPS_SPEED)
+    front_props = make_layer("frontPropsLayer", FRONT_PROPS_SPEED)
+    knoll_props = make_layer("knollLayer", KNOLL_SPEED)
+    far = make_layer("farLayer", FAR_SPEED)
+    near = make_layer("nearLayer", NEAR_SPEED)
+    build_desk(mid_props, -4.6, 1.6)
+    build_windmill(mid_props, 4.2, 5.1)
+    build_cottage(far_props, -4.5, 7.2)
+    build_chime(far_props, 4.8, 9.55)
+    build_clothesline(front_props, -4.6, 11.8)
+    build_knoll(knoll_props, 4.1, 15.2)
     build_far(far)
     build_near(near)
-    text = build_text()
-    scroll(far_props, FAR_PROPS_SPEED)
-    scroll(mid_props, MID_PROPS_SPEED)
-    scroll(front_props, FRONT_PROPS_SPEED)
-    scroll(knoll_props, KNOLL_SPEED)
-    scroll(far, FAR_SPEED)
-    scroll(near, NEAR_SPEED)
-    scroll(text, 1.0)
-
-    base = scene.view_layers[0]
-    base.name = "World"
-    text_layer = scene.view_layers.new("Text")
-    base.layer_collection.children["Text"].exclude = True
-    text_layer.layer_collection.children["World"].exclude = True
     build_compositor(scene)
     scene.frame_set(1)
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=BLEND, compress=True)
 
 
@@ -766,31 +639,35 @@ def render_stills(times, percent):
     os.makedirs(OUT, exist_ok=True)
     for t in times:
         scene.frame_set(seconds(t))
-        scene.render.filepath = os.path.join(OUT, "%s_%04.1fs.png" % (VARIANT, t))
+        scene.render.filepath = os.path.join(OUT, "still_%04.1fs.png" % t)
         bpy.ops.render.render(write_still=True)
 
 
-def render_animation():
+def render_animation(preview):
     scene = bpy.context.scene
-    scene.render.resolution_percentage = 100
+    scene.render.resolution_percentage = 34 if preview else 100
+    if preview:
+        scene.eevee.taa_render_samples = 4
+        for node in scene.node_tree.nodes:
+            if node.bl_idname == "CompositorNodeKuwahara":
+                if hasattr(node, "size"):
+                    node.size = 2
+                else:
+                    node.inputs["Size"].default_value = 2
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = FRAMES
+    scene.render.filepath = FRAMES.rstrip("/") + "_preview/" if preview else FRAMES
     bpy.ops.render.render(animation=True)
 
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    variant = "full"
-    if args and args[0] in VARIANTS:
-        variant = args.pop(0)
-    use_variant(variant)
     build()
     if args and args[0] == "stills":
         times = [float(t) for t in args[1].split(",")]
         percent = int(args[2]) if len(args) > 2 else 50
         render_stills(times, percent)
-    elif args and args[0] == "anim":
-        render_animation()
+    elif args and args[0] in ("anim", "preview"):
+        render_animation(args[0] == "preview")
 
 
 main()
