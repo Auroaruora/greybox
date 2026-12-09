@@ -19,3 +19,9 @@ Every `.cube` file here is a free download
 | `NW-1.cube` | ON1 |
 | `Portrait1.cube` | ON1 |
 | `Golden Hour.cube` | ON1 |
+| `Meadow.cube` | Made for greybox |
+| `Dusk.cube` | Made for greybox |
+| `Faded Memory.cube` | Made for greybox |
+| `Moonlight.cube` | Made for greybox |
+| `Dread.cube` | Made for greybox |
+| `Interior.cube` | Made for greybox |

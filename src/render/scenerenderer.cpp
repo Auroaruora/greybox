@@ -11,6 +11,12 @@
 #include <vector>
 
 static const std::vector<std::string> LutNames = {
+    "Meadow",
+    "Dusk",
+    "Faded Memory",
+    "Moonlight",
+    "Dread",
+    "Interior",
     "2-Strip-Process",
     "Amber & Aqua",
     "Aqua",
